@@ -15,7 +15,7 @@ import { infoByKey, restoreFileInfo } from '../files/file-info';
 import { isCardFileKey, withFileURLs } from '../files/keys';
 import { studyset, userProfile } from '../db/schema';
 import type { JsonObject } from '../users/metadata';
-import { cardsGateError, isListed } from './gate';
+import { cardsGateError, isLinkShared, isListed } from './gate';
 import type { AccountQuota } from './quota';
 import {
     collectCardFileKeys,
@@ -49,6 +49,7 @@ export type StudysetView = {
     publishedAt?: string;
     copiedFrom?: { studysetUUID: string };
     credits?: TextbookCredit[];
+    shareToken?: string;
 };
 
 export class StudysetTooLargeError extends Error {
@@ -87,10 +88,11 @@ function storedView(row: Row): StudysetView {
     };
 }
 
-// While publishing is off (QZ_PUBLISH), a set doesn't read as listed even to
-// its owner; the row keeps its state.
+// While publishing is off (QZ_PUBLISH), a set doesn't read as listed or shared
+// by link even to its owner; the row keeps its state.
 export function unlistedView(view: StudysetView): StudysetView {
-    return { ...view, metadata: { ...view.metadata, publiclyViewable: false } };
+    const { shareToken: _, ...rest } = view;
+    return { ...rest, metadata: { ...view.metadata, publiclyViewable: false } };
 }
 
 // Card files are always served from the stable, session-checked path, and
@@ -102,6 +104,8 @@ export function toView(row: Row): StudysetView {
         cards: withFileURLs(row.cards),
         metadata: { ...DEFAULT_STUDYSET_METADATA, ...view.metadata },
         revision: row.revision,
+        ...(row.shareToken !== null &&
+            isLinkShared(row) && { shareToken: row.shareToken }),
     };
 }
 
@@ -199,6 +203,8 @@ export type WriteResult =
           /** This set's own files that no card has any more. */
           droppedFiles?: string[];
           unpublished?: UnpublishedOnSave;
+          /** The save added licenses that conflict, so the share link is off. */
+          linkTurnedOff?: true;
       }
     | { status: 'forbidden' };
 
@@ -331,23 +337,27 @@ export function writeOwned(
     const next = applyWrite(row, withCards(write, resolved), now);
     // A save that leaves a published set's cards or licenses below the gate
     // takes it off the public index; the owner can publish again once it passes.
+    // A share link has no minimum number of cards, so only licenses turn it off.
+    const licenseConflict =
+        !!write.fields.credits?.length && hasLicenseConflict(next.credits);
     const gateErrors: PublishError[] = [];
     if (row.isPublic) {
         const cardsError =
             write.fields.cards !== undefined && cardsGateError(next.cards);
         if (cardsError) gateErrors.push(cardsError);
-        if (write.fields.credits?.length && hasLicenseConflict(next.credits)) {
-            gateErrors.push({ code: 'licenseConflict' });
-        }
+        if (licenseConflict) gateErrors.push({ code: 'licenseConflict' });
     }
     if (gateErrors.length > 0) {
         next.isPublic = false;
         next.featuredAt = null;
     }
+    const linkTurnedOff = licenseConflict && row.shareToken !== null;
+    if (linkTurnedOff) next.shareToken = null;
     tx.update(studyset)
         .set({
             isPublic: next.isPublic,
             featuredAt: next.featuredAt,
+            shareToken: next.shareToken,
             title: next.title,
             description: next.description,
             favorited: next.favorited,
@@ -377,6 +387,7 @@ export function writeOwned(
         fileCopies: resolved.copies,
         ...(droppedFiles.length > 0 && { droppedFiles }),
         ...(gateErrors.length > 0 && { unpublished: { errors: gateErrors } }),
+        ...(linkTurnedOff && { linkTurnedOff }),
     };
 }
 
@@ -449,6 +460,7 @@ export function createStudyset(
                 publishedAt: null,
                 featuredAt: null,
                 hiddenAt: null,
+                shareToken: null,
                 saveCount: 0,
                 revision: 0,
                 copiedFrom: null,

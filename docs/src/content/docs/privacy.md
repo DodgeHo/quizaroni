@@ -34,7 +34,7 @@ Quizaroni also keeps a copy of your sets and progress in your browser, so you ca
 
 ## What other people can see
 
-Your study sets are private unless you publish them. Anyone can see a published set, hear its audio and see the username on it, without signing in. Your notes and labels aren't published.
+Your study sets are private unless you publish them or create a share link. Anyone can see a published set, hear its audio and see the username on it, without signing in. If you create a share link for a set, anyone who has the link can do the same until you turn it off. Your notes and labels aren't shown either way.
 
 When you add an image, Quizaroni removes hidden information from it before storing it, such as where the photo was taken, the camera and any comments. Three things can remain:
 
@@ -76,7 +76,7 @@ Quizaroni counts visits with [Umami](https://umami.is), a statistics tool that u
 - how fast pages load
 - a few actions, such as signing up, creating a set, importing or starting a study mode. It also records whether a sign-up began on a public set's page, and whether someone studied without an account
 
-It isn't sent the titles or cards of your study sets, your name or your email address. What you search for in Explore or among the textbooks, which textbook you open, the names of your labels and categories, invite codes and password reset codes are removed from addresses first. Versions of the app from before December 26, 2026 did send set titles, searches, and label and category names, so older statistics can include them. A browser still running an old version sends them until it updates.
+It isn't sent the titles or cards of your study sets, your name or your email address. What you search for in Explore or among the textbooks, which textbook you open, the names of your labels and categories, invite codes, the codes in share links and password reset codes are removed from addresses first. Versions of the app from before December 26, 2026 did send set titles, searches, and label and category names, so older statistics can include them. A browser still running an old version sends them until it updates.
 
 This documentation site, docs.quizaroni.com, counts visits with Umami too, separately from the app. It records the address and title of each documentation page visited, the page or site a visitor came from, and the same browser, device and location details.
 
@@ -104,7 +104,7 @@ If the person who runs quizaroni.com deletes your account, for example because y
 
 If your account is banned, you can't sign in to do this yourself. Email [privacy@quizaroni.com](mailto:privacy@quizaroni.com) to get a copy of your data or have it deleted.
 
-Your data is kept until you or the person who runs quizaroni.com deletes it. Deleted data can remain in server backups until those are replaced or removed. Copies that other people made of your published sets, emails already sent, files in your Google Drive and the address on an invite you received aren't deleted.
+Your data is kept until you or the person who runs quizaroni.com deletes it. Deleted data can remain in server backups until those are replaced or removed. Copies that other people made of sets you published or shared by link, emails already sent, files in your Google Drive and the address on an invite you received aren't deleted.
 
 ## Changes and questions
 
