@@ -129,7 +129,10 @@ const TypeWriteStudy = ({
         useState<StudySessionResult | null>(null);
     const [answerStartTime, setAnswerStartTime] = useState(Date.now());
     // Seconds taken, once the answer to a card with math is shown.
-    const [revealedAfter, setRevealedAfter] = useState<number | null>(null);
+    const [revealed, setRevealed] = useState<{
+        cardKey: string | undefined;
+        seconds: number;
+    }>();
 
     // Initialize session
     useEffect(() => {
@@ -168,14 +171,17 @@ const TypeWriteStudy = ({
     // Nobody should have to type LaTeX to be marked right, so students mark
     // these answers themselves.
     const answerHasMath = useShowsMath(currentCard?.[side] ?? '');
-    const isSelfMarked = answerHasMath || revealedAfter !== null;
+    // Kept with its card, so the next one never shows its answer for a moment.
+    const revealedAfter =
+        revealed?.cardKey === cardKey ? revealed?.seconds : undefined;
+    const isSelfMarked = answerHasMath || revealedAfter !== undefined;
 
     const resetAnswerState = () => {
         setUserAnswer('');
         setHintsUsed(0);
         setShowHints(false);
         setShowFeedback(false);
-        setRevealedAfter(null);
+        setRevealed(undefined);
         setAnswerStartTime(Date.now());
     };
 
@@ -216,11 +222,11 @@ const TypeWriteStudy = ({
 
     const handleReveal = () => {
         hapticLight();
-        setRevealedAfter(secondsTaken());
+        setRevealed({ cardKey, seconds: secondsTaken() });
     };
 
     const handleSelfMark = (correct: boolean) => {
-        if (!currentCard || revealedAfter === null) return;
+        if (!currentCard || revealedAfter === undefined) return;
         hapticLight();
         saveAnswer(currentCard, correct, revealedAfter);
         handleNext();
@@ -305,8 +311,10 @@ const TypeWriteStudy = ({
     const handleKeyPress = (e: KeyboardEvent<HTMLDivElement>) => {
         if (e.key !== 'Enter') return;
         if (isSelfMarked) {
+            // Working something out can take several lines.
+            if (e.shiftKey) return;
             e.preventDefault();
-            if (revealedAfter === null) handleReveal();
+            if (revealedAfter === undefined) handleReveal();
         } else if (userAnswer.trim() && !showFeedback) {
             handleSubmit();
         }
@@ -500,7 +508,7 @@ const TypeWriteStudy = ({
                                 onChange={(e) => setUserAnswer(e.target.value)}
                                 onKeyPress={handleKeyPress}
                                 disabled={
-                                    showFeedback || revealedAfter !== null
+                                    showFeedback || revealedAfter !== undefined
                                 }
                                 placeholder={t(
                                     'typeWriteStudy.answerPlaceholder'
@@ -518,7 +526,7 @@ const TypeWriteStudy = ({
                                         studyset.metadata,
                                         sides.answerSide
                                     )}
-                                    isRevealed={revealedAfter !== null}
+                                    isRevealed={revealedAfter !== undefined}
                                     onReveal={handleReveal}
                                     onMark={handleSelfMark}
                                 />
