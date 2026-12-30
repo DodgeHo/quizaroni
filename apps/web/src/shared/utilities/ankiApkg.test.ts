@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { splitMath } from '@quizaroni/shared-types';
 import { describe, it, expect } from 'vite-plus/test';
 import { zipSync, type Zippable } from 'fflate';
 import {
@@ -227,6 +228,21 @@ describe('pickCollectionEntry', () => {
 });
 
 describe('stripAnkiHtml', () => {
+    it('keeps math from the MathJax buttons as math', () => {
+        const { text } = stripAnkiHtml(
+            'Area \\(a &lt; \\frac{1}{2}\\)<br>\\[\\begin{cases}x&amp;1\\\\y&amp;2\\end{cases}\\]'
+        );
+        expect(
+            splitMath(text).filter(({ kind }) => kind !== 'text')
+        ).toEqual([
+            { kind: 'inline', value: 'a < \\frac{1}{2}' },
+            {
+                kind: 'display',
+                value: '\\begin{cases}x&1\\\\y&2\\end{cases}',
+            },
+        ]);
+    });
+
     it('strips <img> tags and reports media', () => {
         const { text, hadMedia } = stripAnkiHtml(
             'Front text <img src="pic.jpg"> more'
