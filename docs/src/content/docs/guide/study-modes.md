@@ -57,6 +57,10 @@ Type the answer and press Enter. Capital letters don't matter, and small typos a
 
 Stuck? Select **Use Hint** for up to three hints: the first letter, then the first three letters, then the length. Each hint lowers your score for that card.
 
+### Answers with math
+
+When the answer has [math](/guide/create-a-set/#write-math), you mark it yourself, so you don't have to type LaTeX. Work it out on paper or type it, then select **Show answer**. Compare the two and select **I was right** or **I was wrong**. There are no hints for these cards.
+
 ## Review Due
 
 Shows the cards that are due today, then some cards you haven't studied yet, up to 40 at a time. The tile shows how many of each are waiting. See [Spaced repetition](/guide/spaced-repetition/).

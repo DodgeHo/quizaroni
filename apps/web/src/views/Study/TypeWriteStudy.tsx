@@ -53,6 +53,8 @@ import useHaptics from 'shared/hooks/useHaptics';
 import useTimeout from 'shared/hooks/useTimeout';
 import { StudyLoading } from './shared/StudyLoadState';
 import CardText from 'components/CardText/CardText';
+import { useShowsMath } from 'components/CardText/useShowsMath';
+import SelfMark from './shared/SelfMark';
 
 type Props = {
     studysetId: string;
@@ -126,6 +128,8 @@ const TypeWriteStudy = ({
     const [sessionResult, setSessionResult] =
         useState<StudySessionResult | null>(null);
     const [answerStartTime, setAnswerStartTime] = useState(Date.now());
+    // Seconds taken, once the answer to a card with math is shown.
+    const [revealedAfter, setRevealedAfter] = useState<number | null>(null);
 
     // Initialize session
     useEffect(() => {
@@ -161,12 +165,17 @@ const TypeWriteStudy = ({
         enabled: !!activeSession?.settings.audioEnabled && !showResults,
     });
     const pageRef = useScrollToTop(cardKey);
+    // Nobody should have to type LaTeX to be marked right, so students mark
+    // these answers themselves.
+    const answerHasMath = useShowsMath(currentCard?.[side] ?? '');
+    const isSelfMarked = answerHasMath || revealedAfter !== null;
 
     const resetAnswerState = () => {
         setUserAnswer('');
         setHintsUsed(0);
         setShowHints(false);
         setShowFeedback(false);
+        setRevealedAfter(null);
         setAnswerStartTime(Date.now());
     };
 
@@ -202,6 +211,21 @@ const TypeWriteStudy = ({
         return similarity >= thresholds[difficulty as keyof typeof thresholds];
     };
 
+    const secondsTaken = () =>
+        Math.floor((Date.now() - answerStartTime) / 1000);
+
+    const handleReveal = () => {
+        hapticLight();
+        setRevealedAfter(secondsTaken());
+    };
+
+    const handleSelfMark = (correct: boolean) => {
+        if (!currentCard || revealedAfter === null) return;
+        hapticLight();
+        saveAnswer(currentCard, correct, revealedAfter);
+        handleNext();
+    };
+
     const handleSubmit = () => {
         if (!currentCard || !activeSession) return;
 
@@ -214,7 +238,24 @@ const TypeWriteStudy = ({
         setIsCorrect(correct);
         setShowFeedback(true);
 
-        const timeSpent = Math.floor((Date.now() - answerStartTime) / 1000);
+        setFeedbackMessage(
+            correct
+                ? t('typeWriteStudy.feedbackCorrect')
+                : t('typeWriteStudy.feedbackIncorrect', { answer })
+        );
+        saveAnswer(currentCard, correct, secondsTaken());
+
+        // Auto-advance after delay
+        scheduleAdvance(() => {
+            handleNext();
+        }, 2500);
+    };
+
+    const saveAnswer = (
+        card: CardType,
+        correct: boolean,
+        timeSpent: number
+    ) => {
         let scoreToAdd = 0;
         let quality = 1;
 
@@ -226,31 +267,22 @@ const TypeWriteStudy = ({
             scoreToAdd += hintsUsed * SCORING.HINT_PENALTY;
             scoreToAdd = Math.max(0, scoreToAdd);
 
-            setFeedbackMessage(t('typeWriteStudy.feedbackCorrect'));
             incrementScore(scoreToAdd);
             updateStreak(true);
         } else {
             quality = 1;
-            setFeedbackMessage(
-                t('typeWriteStudy.feedbackIncorrect', { answer })
-            );
             updateStreak(false);
         }
 
         // Update progress and record answer
-        updateCardProgress(currentCard.cardUUID, quality);
+        updateCardProgress(card.cardUUID, quality);
         recordAnswer({
-            cardUUID: currentCard.cardUUID,
+            cardUUID: card.cardUUID,
             correct,
             timeSpent,
             hintsUsed,
             answer: userAnswer,
         });
-
-        // Auto-advance after delay
-        scheduleAdvance(() => {
-            handleNext();
-        }, 2500);
     };
 
     const handleNext = () => {
@@ -271,7 +303,11 @@ const TypeWriteStudy = ({
     };
 
     const handleKeyPress = (e: KeyboardEvent<HTMLDivElement>) => {
-        if (e.key === 'Enter' && userAnswer.trim() && !showFeedback) {
+        if (e.key !== 'Enter') return;
+        if (isSelfMarked) {
+            e.preventDefault();
+            if (revealedAfter === null) handleReveal();
+        } else if (userAnswer.trim() && !showFeedback) {
             handleSubmit();
         }
     };
@@ -429,7 +465,10 @@ const TypeWriteStudy = ({
                             </Typography>
                             <ClipButtons
                                 centered
-                                clips={clipsOn(currentCard.files, sides.promptSide)}
+                                clips={clipsOn(
+                                    currentCard.files,
+                                    sides.promptSide
+                                )}
                                 listen={listenTo(
                                     studyset.metadata,
                                     sides.promptSide,
@@ -460,7 +499,9 @@ const TypeWriteStudy = ({
                                 value={userAnswer}
                                 onChange={(e) => setUserAnswer(e.target.value)}
                                 onKeyPress={handleKeyPress}
-                                disabled={showFeedback}
+                                disabled={
+                                    showFeedback || revealedAfter !== null
+                                }
                                 placeholder={t(
                                     'typeWriteStudy.answerPlaceholder'
                                 )}
@@ -468,91 +509,111 @@ const TypeWriteStudy = ({
                                 sx={{ mb: '1.5rem' }}
                             />
 
-                            {/* Hints Section */}
-                            <Box sx={{ mb: '1.5rem' }}>
-                                <Button
-                                    startIcon={<Lightbulb />}
-                                    onClick={handleUseHint}
-                                    disabled={showFeedback || hintsUsed >= 3}
-                                    size="small"
-                                    sx={{ mb: '1rem' }}
-                                >
-                                    {t('typeWriteStudy.useHint', {
-                                        remaining: 3 - hintsUsed,
-                                    })}
-                                    {hintsUsed > 0
-                                        ? ` ${t('typeWriteStudy.hintPenaltySuffix', { points: SCORING.HINT_PENALTY })}`
-                                        : ''}
-                                </Button>
+                            {isSelfMarked && (
+                                <SelfMark
+                                    // So the next card's answer is focused too.
+                                    key={cardKey}
+                                    answer={correctAnswer}
+                                    textProps={cardTextProps(
+                                        studyset.metadata,
+                                        sides.answerSide
+                                    )}
+                                    isRevealed={revealedAfter !== null}
+                                    onReveal={handleReveal}
+                                    onMark={handleSelfMark}
+                                />
+                            )}
 
-                                <Collapse in={showHints}>
-                                    <Box
-                                        sx={{
-                                            display: 'flex',
-                                            flexDirection: 'column',
-                                            gap: '0.5rem',
-                                            p: '1rem',
-                                            backgroundColor: (theme) =>
-                                                alpha(
-                                                    theme.palette.primary.main,
-                                                    0.1
-                                                ),
-                                            borderRadius: '0.5rem',
-                                            border: (theme) =>
-                                                `1px solid ${alpha(theme.palette.primary.main, 0.3)}`,
-                                        }}
+                            {/* Hints Section */}
+                            {!isSelfMarked && (
+                                <Box sx={{ mb: '1.5rem' }}>
+                                    <Button
+                                        startIcon={<Lightbulb />}
+                                        onClick={handleUseHint}
+                                        disabled={
+                                            showFeedback || hintsUsed >= 3
+                                        }
+                                        size="small"
+                                        sx={{ mb: '1rem' }}
                                     >
-                                        {hintsUsed >= 1 && (
-                                            <Chip
-                                                label={t(
-                                                    'typeWriteStudy.hint1FirstLetter',
-                                                    {
-                                                        letter: correctAnswer.charAt(
-                                                            0
-                                                        ),
-                                                    }
-                                                )}
-                                                size="small"
-                                                color="primary"
-                                                variant="outlined"
-                                            />
-                                        )}
-                                        {hintsUsed >= 2 && (
-                                            <Chip
-                                                label={t(
-                                                    'typeWriteStudy.hint2FirstThree',
-                                                    {
-                                                        letters:
-                                                            correctAnswer.substring(
-                                                                0,
-                                                                3
+                                        {t('typeWriteStudy.useHint', {
+                                            remaining: 3 - hintsUsed,
+                                        })}
+                                        {hintsUsed > 0
+                                            ? ` ${t('typeWriteStudy.hintPenaltySuffix', { points: SCORING.HINT_PENALTY })}`
+                                            : ''}
+                                    </Button>
+
+                                    <Collapse in={showHints}>
+                                        <Box
+                                            sx={{
+                                                display: 'flex',
+                                                flexDirection: 'column',
+                                                gap: '0.5rem',
+                                                p: '1rem',
+                                                backgroundColor: (theme) =>
+                                                    alpha(
+                                                        theme.palette.primary
+                                                            .main,
+                                                        0.1
+                                                    ),
+                                                borderRadius: '0.5rem',
+                                                border: (theme) =>
+                                                    `1px solid ${alpha(theme.palette.primary.main, 0.3)}`,
+                                            }}
+                                        >
+                                            {hintsUsed >= 1 && (
+                                                <Chip
+                                                    label={t(
+                                                        'typeWriteStudy.hint1FirstLetter',
+                                                        {
+                                                            letter: correctAnswer.charAt(
+                                                                0
                                                             ),
-                                                    }
-                                                )}
-                                                size="small"
-                                                color="primary"
-                                                variant="outlined"
-                                            />
-                                        )}
-                                        {hintsUsed >= 3 && (
-                                            <Chip
-                                                label={t(
-                                                    'typeWriteStudy.hint3Length',
-                                                    {
-                                                        count: correctAnswer.length,
-                                                    }
-                                                )}
-                                                size="small"
-                                                color="primary"
-                                                variant="outlined"
-                                            />
-                                        )}
-                                    </Box>
-                                </Collapse>
-                            </Box>
+                                                        }
+                                                    )}
+                                                    size="small"
+                                                    color="primary"
+                                                    variant="outlined"
+                                                />
+                                            )}
+                                            {hintsUsed >= 2 && (
+                                                <Chip
+                                                    label={t(
+                                                        'typeWriteStudy.hint2FirstThree',
+                                                        {
+                                                            letters:
+                                                                correctAnswer.substring(
+                                                                    0,
+                                                                    3
+                                                                ),
+                                                        }
+                                                    )}
+                                                    size="small"
+                                                    color="primary"
+                                                    variant="outlined"
+                                                />
+                                            )}
+                                            {hintsUsed >= 3 && (
+                                                <Chip
+                                                    label={t(
+                                                        'typeWriteStudy.hint3Length',
+                                                        {
+                                                            count: correctAnswer.length,
+                                                        }
+                                                    )}
+                                                    size="small"
+                                                    color="primary"
+                                                    variant="outlined"
+                                                />
+                                            )}
+                                        </Box>
+                                    </Collapse>
+                                </Box>
+                            )}
 
                             {/* Submit Button */}
-                            {!showFeedback && (
+                            {!showFeedback && !isSelfMarked && (
                                 <Box
                                     sx={{
                                         display: 'flex',
@@ -572,30 +633,35 @@ const TypeWriteStudy = ({
                             )}
 
                             {/* Difficulty Info */}
-                            <Typography
-                                variant="caption"
-                                color="text.secondary"
-                                sx={{
-                                    display: 'block',
-                                    mt: '1.5rem',
-                                    textAlign: 'center',
-                                }}
-                            >
-                                {(() => {
-                                    const d =
-                                        activeSession.settings.difficulty ||
-                                        'medium';
-                                    const levelKey =
-                                        d === 'easy'
-                                            ? 'typeWriteStudy.difficultyEasy'
-                                            : d === 'hard'
-                                              ? 'typeWriteStudy.difficultyHard'
-                                              : 'typeWriteStudy.difficultyMedium';
-                                    return t('typeWriteStudy.difficultyLine', {
-                                        level: t(levelKey),
-                                    });
-                                })()}
-                            </Typography>
+                            {!isSelfMarked && (
+                                <Typography
+                                    variant="caption"
+                                    color="text.secondary"
+                                    sx={{
+                                        display: 'block',
+                                        mt: '1.5rem',
+                                        textAlign: 'center',
+                                    }}
+                                >
+                                    {(() => {
+                                        const d =
+                                            activeSession.settings.difficulty ||
+                                            'medium';
+                                        const levelKey =
+                                            d === 'easy'
+                                                ? 'typeWriteStudy.difficultyEasy'
+                                                : d === 'hard'
+                                                  ? 'typeWriteStudy.difficultyHard'
+                                                  : 'typeWriteStudy.difficultyMedium';
+                                        return t(
+                                            'typeWriteStudy.difficultyLine',
+                                            {
+                                                level: t(levelKey),
+                                            }
+                                        );
+                                    })()}
+                                </Typography>
+                            )}
                         </CardContent>
                     </Box>
                 </Card>

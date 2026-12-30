@@ -129,6 +129,11 @@
         }
     },
     "typeWriteStudy": {
+        "showAnswer": "Show answer",
+        "selfMarkHint": "This answer has math, so you mark it yourself. Type it or work it out on paper.",
+        "correctAnswer": "The answer",
+        "wasRight": "I was right",
+        "wasWrong": "I was wrong",
         "typeDefinitionBelow": "Type the definition below:",
         "typeTermBelow": "Type the term below:",
         "answerPlaceholder": "Enter your answer...",

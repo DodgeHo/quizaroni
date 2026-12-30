@@ -129,6 +129,11 @@
         }
     },
     "typeWriteStudy": {
+        "showAnswer": "Mostrar respuesta",
+        "selfMarkHint": "Esta respuesta tiene fórmulas, así que la corriges tú. Escríbela o resuélvela en papel.",
+        "correctAnswer": "La respuesta",
+        "wasRight": "Acerté",
+        "wasWrong": "Fallé",
         "typeDefinitionBelow": "Escribe la definición abajo:",
         "typeTermBelow": "Escribe el término abajo:",
         "answerPlaceholder": "Escribe tu respuesta...",
