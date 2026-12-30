@@ -291,6 +291,9 @@
         "added": "Image added",
         "addFailed": "Couldn't add the image. Try again or choose another one."
     },
+    "cardText": {
+        "wideFormula": "Wide formula, scroll sideways"
+    },
     "cardAudio": {
         "listen": "Listen: {{text}}",
         "listenShort": "Listen",

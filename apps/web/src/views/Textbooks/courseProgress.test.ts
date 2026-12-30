@@ -29,6 +29,10 @@ const book = {
         chapter(3, 'Reeds', terms('reed', 10)),
     ],
 };
+const grownBook = {
+    ...book,
+    chapters: [...book.chapters, chapter(4, 'Rushes', terms('rush', 40))],
+};
 
 type BookSet = Parameters<typeof chapterOf>[0];
 const makeSet = (
@@ -81,8 +85,13 @@ describe('chapterOf', () => {
             1,
         ],
         [
-            'nothing with most of the chapter removed',
-            makeSet('Some ducks', terms('duck', 4)),
+            'its cards, after the chapter grew eightfold',
+            makeSet('Pond grass', terms('rush', 5)),
+            4,
+        ],
+        [
+            'nothing with hardly any of the chapter',
+            makeSet('Some grass', terms('rush', 3)),
             undefined,
         ],
         [
@@ -96,7 +105,7 @@ describe('chapterOf', () => {
             undefined,
         ],
     ])('goes by %s', (_name, set, expected) => {
-        expect(chapterOf(set, book)).toBe(expected);
+        expect(chapterOf(set, grownBook)).toBe(expected);
     });
 });
 

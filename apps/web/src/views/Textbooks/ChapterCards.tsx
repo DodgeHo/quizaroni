@@ -1,6 +1,7 @@
 import { Box, Typography } from '@mui/material';
 import type { SxProps, Theme } from '@mui/material/styles';
 import type { TextbookChapter } from '@quizaroni/shared-types';
+import CardText from 'components/CardText/CardText';
 
 type Props = {
     cards: TextbookChapter['cards'];
@@ -21,10 +22,10 @@ const ChapterCards = ({ cards, id, sx }: Props) => (
         {cards.map(({ term, definition }, index) => (
             <Box key={index} sx={{ py: 0.75 }}>
                 <Typography component="dt" variant="body2" fontWeight={600}>
-                    {term}
+                    <CardText text={term} />
                 </Typography>
                 <Typography component="dd" variant="body2" sx={{ m: 0 }}>
-                    {definition}
+                    <CardText text={definition} />
                 </Typography>
             </Box>
         ))}

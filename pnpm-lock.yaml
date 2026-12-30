@@ -190,6 +190,9 @@ importers:
       jspdf-autotable:
         specifier: ^5.0.7
         version: 5.0.9(jspdf@4.2.1)
+      katex:
+        specifier: ^0.19.3
+        version: 0.19.3
       pptxgenjs:
         specifier: ^4.0.1
         version: 4.0.1
@@ -4137,6 +4140,10 @@ packages:
   kysely@0.29.8:
     resolution: {integrity: sha512-ixHU1H4R+LeC5Y0nAhYgiGRFpFRHm2DXKEmJSs/vbes9sKXyssyzxzE/NYiOJX5fY0BL28biCre3GqlCqUwyXQ==}
     engines: {node: '>=22.0.0'}
+
+  katex@0.19.3:
+    resolution: {integrity: sha512-4iKRB0YN9h4gtFxOWZWS/Xhsn3+H7ltGNOcba6xU+TJVpqPmW3F8ExZtfJHiAZsbXUonadt9JNXRxxf6cvExzA==}
+    hasBin: true
 
   leven@3.1.0:
     resolution: {integrity: sha512-qsda+H8jTaUaN/x5vzW2rzc+8Rw4TAQ/4KjB46IwK5VH+IlVeeeje/EoZRpiXvIqjFgK84QffqPztGI3VBLG1A==}
@@ -8855,6 +8862,10 @@ snapshots:
       setimmediate: 1.0.5
 
   kysely@0.29.8: {}
+
+  katex@0.19.3:
+    dependencies:
+      commander: 15.1.0
 
   leven@3.1.0: {}
 

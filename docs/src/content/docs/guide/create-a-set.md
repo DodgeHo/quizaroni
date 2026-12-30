@@ -39,6 +39,25 @@ Quizaroni marks cards that look like copies of another card, such as **Duplicate
 
 Under **Advanced** you can add several blank cards at once, clear all empty cards, or reverse the cards. A card with an image or audio isn't empty, even without text.
 
+## Write math
+
+Put a formula between `\(` and `\)`, written in LaTeX, and Quizaroni shows it as math wherever the card appears. Put it between `\[` and `\]` to give it a line of its own.
+
+| You type | You get |
+| --- | --- |
+| `\(x^2 + y_1\)` | x² + y₁ |
+| `\(\frac{a}{b}\)` | a fraction |
+| `\(\sqrt{x + 1}\)` | a square root |
+| `\[\sum_{k=1}^{n} k\]` | a sum, on its own line |
+
+[KaTeX's list of functions](https://katex.org/docs/supported.html) shows what else you can write. If a card shows your LaTeX instead of math, there's a mistake in it, such as a missing `}`.
+
+- A formula on its own line that is too wide for the card scrolls sideways.
+- Dollar signs don't start math, so a card can say "costs $5, sells for $10".
+- To show a formula's LaTeX instead of math, type one more backslash in front, as in `\\(x^2\)`.
+- Lists, previews and text read aloud use a one-line version, such as a/b for a fraction.
+- Printed sets, PDFs and downloads keep the LaTeX as you typed it.
+
 ## Add images
 
 Select the image button next to a card's **Term** or **Definition** and pick a picture, or drag an image onto the box. If the button opens a menu, select **Upload image** first. PNG, JPEG, GIF and WebP work, up to 25 MB each.

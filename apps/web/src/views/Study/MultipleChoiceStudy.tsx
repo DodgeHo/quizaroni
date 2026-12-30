@@ -47,6 +47,7 @@ import useHaptics from 'shared/hooks/useHaptics';
 import useTimeout from 'shared/hooks/useTimeout';
 import { useTranslation } from 'react-i18next';
 import { StudyLoading } from './shared/StudyLoadState';
+import CardText from 'components/CardText/CardText';
 
 type Props = {
     studysetId: string;
@@ -521,7 +522,7 @@ const MultipleChoiceStudy = ({
                                 ...cardTextSx,
                             }}
                         >
-                            {sides.prompt}
+                            <CardText text={sides.prompt} />
                         </Typography>
                         <ClipButtons
                             centered
@@ -556,11 +557,20 @@ const MultipleChoiceStudy = ({
                                         }
                                         sx={{ mb: '2rem', ...cardTextSx }}
                                     >
-                                        {isCorrect
-                                            ? t('multipleChoice.correctFeedback')
-                                            : t('multipleChoice.incorrectFeedback', {
-                                                  answer: sides.answer,
-                                              })}
+                                        <CardText
+                                            text={
+                                                isCorrect
+                                                    ? t(
+                                                          'multipleChoice.correctFeedback'
+                                                      )
+                                                    : t(
+                                                          'multipleChoice.incorrectFeedback',
+                                                          {
+                                                              answer: sides.answer,
+                                                          }
+                                                      )
+                                            }
+                                        />
                                     </Alert>
                                 </motion.div>
                             )}
@@ -688,8 +698,12 @@ const MultipleChoiceStudy = ({
                                                                       n: option.placeholderNumber,
                                                                   },
                                                               )
-                                                            : optionText(
-                                                                  option
+                                                            : (
+                                                                  <CardText
+                                                                      text={optionText(
+                                                                          option
+                                                                      )}
+                                                                  />
                                                               )}
                                                     </Typography>
                                                 }

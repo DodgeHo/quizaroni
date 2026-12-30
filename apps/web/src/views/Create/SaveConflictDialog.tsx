@@ -13,6 +13,7 @@ import { cardTextSx } from 'shared/styles/cardText';
 import type { Card } from 'shared/types';
 import type { StudysetConflict } from 'shared/utilities/mergeStudyset';
 import { StyledDialogActions } from 'styles/AppStyles';
+import CardText from 'components/CardText/CardText';
 
 type Props = {
     conflicts: StudysetConflict[];
@@ -37,10 +38,10 @@ const SaveConflictDialog = ({ conflicts, onKeep, onClose }: Props) => {
         card ? (
             <>
                 <Typography fontWeight="bold" sx={cardTextSx}>
-                    {card.term}
+                    <CardText text={card.term} />
                 </Typography>
                 <Typography variant="body2" sx={cardTextSx}>
-                    {card.definition}
+                    <CardText text={card.definition} />
                 </Typography>
             </>
         ) : (

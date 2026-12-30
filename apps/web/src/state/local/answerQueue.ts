@@ -1,6 +1,6 @@
 import {
     ATTEMPT_PROMPT_MAX,
-    normalizeText,
+    plainLine,
     truncateText,
 } from '@quizaroni/shared-types';
 import type { StudyAnswer, StudySessionState } from 'shared/types';
@@ -62,7 +62,7 @@ export async function enqueueAnswer(
                     correct: answer.correct,
                     answeredAt: answeredAt.toISOString(),
                     prompt: truncateText(
-                        normalizeText(card?.term),
+                        plainLine(card?.term),
                         ATTEMPT_PROMPT_MAX
                     ),
                     _createdAt: Date.now(),

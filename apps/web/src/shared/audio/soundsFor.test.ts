@@ -44,6 +44,15 @@ describe('soundsFor', () => {
         expect(read('f(x)')).toEqual([{ kind: 'speech', text: 'f(x)' }]);
     });
 
+    it('reads formulas without their LaTeX', () => {
+        const read = (text: string, lang?: string) =>
+            soundsFor({ clips: [], text, readAloud: true, lang })[0];
+        expect(read('\\(\\frac{a}{b}\\)')).toMatchObject({ text: 'a/b' });
+        expect(
+            read('es (que \\(x\\)) \\(f(x) = 2\\) (o no)', 'es')
+        ).toMatchObject({ text: 'es f(x) = 2' });
+    });
+
     it('never reads a side that may not be read aloud', () => {
         const a = clip('a');
         expect(

@@ -25,6 +25,7 @@ import { cardTextProps } from 'shared/utilities/cardLanguage';
 import { cardTextSx } from 'styles/cardText';
 import GuestStudyModes from './GuestStudyModes';
 import SaveAndStudy from './SaveAndStudy';
+import CardText from 'components/CardText/CardText';
 
 type Props = {
     /** False for someone signed in, who can save the set instead. */
@@ -162,7 +163,7 @@ const PublicStudySet = ({ showSignupCta = true }: Props) => {
                             {...cardTextProps(studyset.languages, 'term')}
                             sx={{ mb: 1.5, ...cardTextSx }}
                         >
-                            {card.term}
+                            <CardText text={card.term} />
                         </Typography>
                         <CardMedia
                             files={publicCardFiles(
@@ -182,7 +183,7 @@ const PublicStudySet = ({ showSignupCta = true }: Props) => {
                             {...cardTextProps(studyset.languages, 'definition')}
                             sx={cardTextSx}
                         >
-                            {card.definition}
+                            <CardText text={card.definition} />
                         </Typography>
                         <CardMedia
                             files={publicCardFiles(

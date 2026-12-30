@@ -3,6 +3,7 @@ import { Box, Button, Divider, Paper, Stack, Typography } from '@mui/material';
 import type { TextbookChapter } from '@quizaroni/shared-types';
 import { useTranslation } from 'react-i18next';
 import AccountLinks from 'shared/components/AccountLinks/AccountLinks';
+import CardText from 'components/CardText/CardText';
 
 type Props = {
     cards: TextbookChapter['cards'];
@@ -56,13 +57,13 @@ const TryCards = ({ cards, total, from, onClose }: Props) => {
                             })}
                         </Typography>
                         <Typography variant="h6" component="p" lang="en">
-                            {card.term}
+                            <CardText text={card.term} />
                         </Typography>
                         {isShown && (
                             <>
                                 <Divider sx={{ my: 1.5 }} />
                                 <Typography lang="en">
-                                    {card.definition}
+                                    <CardText text={card.definition} />
                                 </Typography>
                             </>
                         )}

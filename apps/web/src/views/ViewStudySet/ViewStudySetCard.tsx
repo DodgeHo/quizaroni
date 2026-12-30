@@ -29,6 +29,7 @@ import type { CardDisplay } from './useCardDisplay';
 import { toggleImportant, type SaveCards } from './useSaveCards';
 import CardMedia from 'components/CardMedia/CardMedia';
 import { useReadCardAloud } from 'shared/audio/useReadCardAloud';
+import CardText from 'components/CardText/CardText';
 
 type Props = {
     card: Card;
@@ -189,7 +190,7 @@ const CardBody = memo(function CardBody({
                             ...cardTextSx,
                         }}
                     >
-                        {card.term}
+                        <CardText text={card.term} />
                     </Typography>
                     <CardMedia
                         files={card.files}
@@ -218,7 +219,7 @@ const CardBody = memo(function CardBody({
                             ...cardTextSx,
                         }}
                     >
-                        {card.definition}
+                        <CardText text={card.definition} />
                     </Typography>
                     <CardMedia
                         files={card.files}

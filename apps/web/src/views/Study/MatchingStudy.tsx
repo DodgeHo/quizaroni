@@ -53,6 +53,7 @@ import useHaptics from 'shared/hooks/useHaptics';
 import useTimeout from 'shared/hooks/useTimeout';
 import { useTranslation } from 'react-i18next';
 import { StudyLoading } from './shared/StudyLoadState';
+import CardText from 'components/CardText/CardText';
 
 const TILE_FADE_MS = 300;
 // How long a cleared board stays up before the next round or the results.
@@ -673,7 +674,7 @@ const MatchingStudy = ({
                                             flex: 1,
                                         }}
                                     >
-                                        {card.text}
+                                        <CardText text={card.text} />
                                     </Typography>
                                     <Zoom in={card.matched}>
                                         <CheckCircle
@@ -788,7 +789,7 @@ const MatchingStudy = ({
                                             flex: 1,
                                         }}
                                     >
-                                        {card.text}
+                                        <CardText text={card.text} />
                                     </Typography>
                                     <Zoom in={card.matched}>
                                         <CheckCircle

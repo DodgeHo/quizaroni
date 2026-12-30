@@ -87,6 +87,7 @@ import { resolveSwipe, SWIPE_DISTANCE_THRESHOLD } from './swipeGesture';
 import useHaptics from 'shared/hooks/useHaptics';
 import useTimeout from 'shared/hooks/useTimeout';
 import { StudyLoading, StudyUnavailable } from './shared/StudyLoadState';
+import CardText from 'components/CardText/CardText';
 
 type Props = {
     studysetId: string;
@@ -1085,7 +1086,7 @@ const FlashcardsStudy = ({
                                                 ...cardTextSx,
                                             }}
                                         >
-                                            {sides.prompt}
+                                            <CardText text={sides.prompt} />
                                         </Typography>
                                         <CardMedia
                                             listen={listenTo(
@@ -1161,7 +1162,7 @@ const FlashcardsStudy = ({
                                                 ...cardTextSx,
                                             }}
                                         >
-                                            {sides.answer}
+                                            <CardText text={sides.answer} />
                                         </Typography>
                                         <CardMedia
                                             listen={listenTo(

@@ -18,6 +18,7 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import type { CardMedia, ImportMedia } from 'shared/utilities/ankiMedia';
 import { DuplicateMatch } from 'shared/utilities/duplicateCards';
+import { mathToPlain, plainLine } from '@quizaroni/shared-types';
 
 // Cap the rendered rows so a large .apkg import (thousands of notes) can't
 // stall the DOM with one row per card. Every card past the cap stays
@@ -139,8 +140,12 @@ const ImportPreviewTable = ({
                                                     'create.previewSelectCard',
                                                     {
                                                         term:
-                                                            card.term ||
-                                                            card.definition ||
+                                                            plainLine(
+                                                                card.term
+                                                            ) ||
+                                                            plainLine(
+                                                                card.definition
+                                                            ) ||
                                                             cardMedia[0]?.file
                                                                 .name,
                                                     }
@@ -158,9 +163,9 @@ const ImportPreviewTable = ({
                                                 textOverflow: 'ellipsis',
                                                 whiteSpace: 'nowrap',
                                             }}
-                                            title={card.term}
+                                            title={mathToPlain(card.term)}
                                         >
-                                            {card.term}
+                                            {mathToPlain(card.term)}
                                         </Box>
                                         <MediaNames
                                             media={cardMedia}
@@ -189,9 +194,9 @@ const ImportPreviewTable = ({
                                             textOverflow: 'ellipsis',
                                             whiteSpace: 'nowrap',
                                         }}
-                                        title={card.definition}
+                                        title={mathToPlain(card.definition)}
                                     >
-                                        {card.definition}
+                                        {mathToPlain(card.definition)}
                                         <MediaNames
                                             media={cardMedia}
                                             side="definition"

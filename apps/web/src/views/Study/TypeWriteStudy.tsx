@@ -52,6 +52,7 @@ import { stringSimilarity } from 'shared/utilities/stringSimilarity';
 import useHaptics from 'shared/hooks/useHaptics';
 import useTimeout from 'shared/hooks/useTimeout';
 import { StudyLoading } from './shared/StudyLoadState';
+import CardText from 'components/CardText/CardText';
 
 type Props = {
     studysetId: string;
@@ -424,7 +425,7 @@ const TypeWriteStudy = ({
                                     ...cardTextSx,
                                 }}
                             >
-                                {sides.prompt}
+                                <CardText text={sides.prompt} />
                             </Typography>
                             <ClipButtons
                                 centered
@@ -616,7 +617,7 @@ const TypeWriteStudy = ({
                         ...cardTextSx,
                     }}
                 >
-                    {feedbackMessage}
+                    <CardText text={feedbackMessage} />
                 </Alert>
             </Snackbar>
 

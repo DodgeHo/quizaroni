@@ -29,7 +29,7 @@ import {
     type AnswerRejectReason,
     type AnswerRowResults,
     DEFAULT_ASSIGNMENT_SETTINGS,
-    normalizeText,
+    plainLine,
     resolveAssignmentSettings,
     truncateText,
 } from '@quizaroni/shared-types';
@@ -216,7 +216,7 @@ function cardTerms(cards: unknown): Map<string, string> {
         if (typeof card !== 'object' || card === null) continue;
         const { cardUUID, term } = card as Record<string, unknown>;
         if (typeof cardUUID === 'string') {
-            terms.set(cardUUID, normalizeText(term));
+            terms.set(cardUUID, plainLine(term));
         }
     }
     return terms;
@@ -505,7 +505,7 @@ export function recordAnswers(
                         ? undefined
                         : termsOf(owner.studysetUUID).get(a.cardUUID);
                 const prompt = truncateText(
-                    term || normalizeText(a.prompt),
+                    term || plainLine(a.prompt),
                     ATTEMPT_PROMPT_MAX
                 );
                 tx.insert(studyAttempt)

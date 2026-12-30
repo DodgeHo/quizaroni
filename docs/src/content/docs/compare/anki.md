@@ -74,7 +74,7 @@ Being open source isn't a difference: Anki's desktop app and AnkiDroid are open 
 3. Check the preview. If you exported your schedule, tick **Keep my Anki review schedule**.
 4. Select **Create set**.
 
-Decks, tags, images, audio, extra fields and cloze cards come across. A note with a reversed card becomes one card, unless you tick the option to make reversed cards in the preview. **These don't:** the log of your past reviews, text formatting, Image Occlusion notes, and videos and SVG images. Your [review schedule](/guide/import-and-export/#your-review-schedule-from-anki) comes across only if you tick both options above. Otherwise every card starts as new.
+Decks, tags, images, audio, MathJax equations, extra fields and cloze cards come across. A note with a reversed card becomes one card, unless you tick the option to make reversed cards in the preview. **These don't:** the log of your past reviews, text formatting, Image Occlusion notes, and videos and SVG images. Your [review schedule](/guide/import-and-export/#your-review-schedule-from-anki) comes across only if you tick both options above. Otherwise every card starts as new.
 
 The [import guide](/guide/import-and-export/#from-anki) has the details. Some cards with unusual formatting [don't import cleanly yet](https://github.com/yusufaf/quizaroni/issues/664), so look through the preview.
 

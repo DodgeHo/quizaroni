@@ -40,6 +40,7 @@ import {
 } from 'state/local/hooks/useClassStudyset';
 import StudyModesGrid from 'views/ViewStudySet/StudyModesGrid/StudyModesGrid';
 import CopyClassSetDialog from './CopyClassSetDialog';
+import CardText from 'components/CardText/CardText';
 
 // Only for a set opened from a class: several classes can share one set.
 const LeaderboardLink = ({
@@ -294,7 +295,7 @@ const ClassStudySet = ({ studyset }: Props) => {
                             {...cardTextProps(studyset.metadata, 'term')}
                             sx={{ mb: 1.5, ...cardTextSx }}
                         >
-                            {card.term}
+                            <CardText text={card.term} />
                         </Typography>
                         <CardMedia
                             files={card.files}
@@ -310,7 +311,7 @@ const ClassStudySet = ({ studyset }: Props) => {
                             {...cardTextProps(studyset.metadata, 'definition')}
                             sx={cardTextSx}
                         >
-                            {card.definition}
+                            <CardText text={card.definition} />
                         </Typography>
                         <CardMedia
                             files={card.files}

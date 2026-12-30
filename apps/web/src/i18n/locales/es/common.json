@@ -291,6 +291,9 @@
         "added": "Imagen añadida",
         "addFailed": "No se pudo añadir la imagen. Inténtalo de nuevo o elige otra."
     },
+    "cardText": {
+        "wideFormula": "Fórmula ancha, desplázate hacia los lados"
+    },
     "cardAudio": {
         "listen": "Escuchar: {{text}}",
         "listenShort": "Escuchar",

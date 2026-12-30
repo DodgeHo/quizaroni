@@ -117,6 +117,8 @@ export default defineConfig({
                     '**/og-image.png',
                     // Font subsets for other scripts, cached on first use.
                     '**/source-sans-3-{cyrillic,greek,latin-ext,vietnamese}*',
+                    // Only a card with math needs them, cached on first use.
+                    '**/KaTeX_*',
                     // Large libraries that only an Office export needs.
                     '**/office*-*.js',
                 ],
@@ -134,6 +136,14 @@ export default defineConfig({
                         options: {
                             cacheName: 'font-subsets',
                             expiration: { maxEntries: 20 },
+                        },
+                    },
+                    {
+                        urlPattern: /\/assets\/KaTeX_.*\.woff2$/,
+                        handler: 'CacheFirst',
+                        options: {
+                            cacheName: 'math-fonts',
+                            expiration: { maxEntries: 40 },
                         },
                     },
                     // Self-host card files and avatars, same origin only.
