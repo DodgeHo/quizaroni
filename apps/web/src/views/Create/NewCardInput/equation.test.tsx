@@ -31,7 +31,7 @@ const Field = ({ initial }: { initial: string }) => {
                 onFocus={onFocus}
             />
             <button onClick={insert}>insert</button>
-            <MathPreview text={value} />
+            <MathPreview text={value} color={undefined} />
         </>
     );
 };
@@ -54,6 +54,30 @@ it('puts the selected text inside', () => {
     insert();
     expect(field().value).toBe('so \\(x^2\\) grows');
     expect(field().selectionStart).toBe('so \\(x^2'.length);
+});
+
+it.each([
+    ['inside a formula', 4, 4],
+    ['around a formula', 0, 7],
+])('adds nothing %s', (_, start, end) => {
+    render(<Field initial={'\\(x+\\) y'} />);
+    field().focus();
+    field().setSelectionRange(start, end);
+    insert();
+    expect(field().value).toBe('\\(x+\\) y');
+});
+
+it('says when a formula has no end, but not when it is escaped', async () => {
+    render(<Field initial={'\\(a\\) and \\(b'} />);
+    await screen.findByText('create.mathMistake');
+    cleanup();
+    render(<Field initial={'Type \\\\( to start'} />);
+    expect(screen.queryByText('create.mathMistake')).toBeNull();
+});
+
+it('takes a card without a side', () => {
+    render(<MathPreview text={undefined} color={undefined} />);
+    expect(screen.queryByText('create.mathPreview')).toBeNull();
 });
 
 it('previews math, and says when a formula has a mistake', async () => {

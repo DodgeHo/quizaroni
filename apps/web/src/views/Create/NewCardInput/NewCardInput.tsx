@@ -602,7 +602,10 @@ const CardBody = memo(function CardBody({
                                 },
                             }}
                         />
-                        <MathPreview text={term} />
+                        <MathPreview
+                            text={term}
+                            color={displayTextColor || undefined}
+                        />
                         {termFiles.length > 0 && (
                             <ImagePreviewGrid>
                                 {termFiles.map((file) => {
@@ -698,7 +701,10 @@ const CardBody = memo(function CardBody({
                                 },
                             }}
                         />
-                        <MathPreview text={definition} />
+                        <MathPreview
+                            text={definition}
+                            color={displayTextColor || undefined}
+                        />
                         {definitionFiles.length > 0 && (
                             <ImagePreviewGrid>
                                 {definitionFiles.map((file) => {

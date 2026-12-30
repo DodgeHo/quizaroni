@@ -1,13 +1,17 @@
 import { useCallback, useLayoutEffect, useRef } from 'react';
+import { touchesFormula } from './openFormula';
 
 /**
  * Adds `\(\)` to a text field with the cursor inside, or around the selected
- * text. Without an earlier visit to the field, it goes at the end.
+ * text. Without an earlier visit to the field, it goes at the end. A formula
+ * can't hold another, so there it only returns to the field.
  */
 export const useInsertEquation = (
-    value: string,
+    // Cards are only loosely checked, so a side can be missing.
+    text: string | undefined,
     onChange: (value: string) => void
 ) => {
+    const value = text ?? '';
     const fieldRef = useRef<HTMLTextAreaElement>(null);
     const visited = useRef(false);
     const cursor = useRef<number>();
@@ -28,10 +32,11 @@ export const useInsertEquation = (
         if (!field) return;
         const start = visited.current ? field.selectionStart : value.length;
         const end = visited.current ? field.selectionEnd : value.length;
-        const equation = `\\(${value.slice(start, end)}\\)`;
-        const inside = start + equation.length - 2;
         field.focus();
         field.setSelectionRange(start, end);
+        if (touchesFormula(value, start, end)) return;
+        const equation = `\\(${value.slice(start, end)}\\)`;
+        const inside = start + equation.length - 2;
         // Deprecated, but the only way that keeps the browser's undo.
         if (document.execCommand?.('insertText', false, equation)) {
             field.setSelectionRange(inside, inside);

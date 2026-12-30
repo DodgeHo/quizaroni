@@ -5,11 +5,18 @@ import { useMathRenderer } from 'components/CardText/useMathRenderer';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cardTextSx } from 'styles/cardText';
+import { endsInsideFormula } from './openFormula';
 
 const DELAY = 300;
 
+type Props = {
+    text: string | undefined;
+    /** The card's own text color, if it has one. */
+    color: string | undefined;
+};
+
 /** Shows a field's text as its card will, once it holds a formula. */
-const MathPreview = ({ text }: { text: string }) => {
+const MathPreview = ({ text = '', color }: Props) => {
     const { t } = useTranslation();
     const [settled, setSettled] = useState(text);
     useEffect(() => {
@@ -30,19 +37,24 @@ const MathPreview = ({ text }: { text: string }) => {
             ),
         [formulas, render]
     );
-    if (formulas.length === 0) return null;
+    const isUnfinished = useMemo(() => endsInsideFormula(settled), [settled]);
+    if (formulas.length === 0 && !isUnfinished) return null;
     return (
-        <Box sx={{ mt: '0.75rem' }}>
-            <Typography variant="caption" color="text.secondary" component="p">
+        <Box sx={{ mt: '0.75rem', color }}>
+            <Typography
+                variant="caption"
+                color={color ? 'inherit' : 'text.secondary'}
+                component="p"
+            >
                 {t('create.mathPreview')}
             </Typography>
             <Typography component="div" sx={cardTextSx}>
                 <CardText text={settled} />
             </Typography>
-            {hasMistake && (
+            {(hasMistake || isUnfinished) && (
                 <Typography
                     variant="caption"
-                    color="text.secondary"
+                    color={color ? 'inherit' : 'text.secondary'}
                     component="p"
                 >
                     {t('create.mathMistake')}
