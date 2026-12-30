@@ -18,6 +18,7 @@ import {
 import type { GetUserResponse } from 'shared/types';
 import type { ListenText } from 'shared/utilities/cardLanguage';
 import { languageName } from 'shared/utilities/languageNames';
+import { mathToPlain } from '@quizaroni/shared-types';
 import { Item, PlayButton } from './playButton';
 
 /** Reads one side of a card aloud in the side's own language. */
@@ -54,7 +55,7 @@ const ListenButton = ({ text, lang }: ListenText) => {
 
     const label = listening
         ? t('cardAudio.stopListening')
-        : t('cardAudio.listen', { text });
+        : t('cardAudio.listen', { text: mathToPlain(text) });
     return (
         <Item>
             <Tooltip title={listening ? label : t('cardAudio.listenShort')}>

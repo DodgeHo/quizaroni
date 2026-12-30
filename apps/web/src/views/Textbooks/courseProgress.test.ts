@@ -85,13 +85,13 @@ describe('chapterOf', () => {
             1,
         ],
         [
-            'its cards, after the chapter grew eightfold',
-            makeSet('Pond grass', terms('rush', 5)),
+            'its cards, after the chapter grew fourfold',
+            makeSet('Pond grass', terms('rush', 10)),
             4,
         ],
         [
             'nothing with hardly any of the chapter',
-            makeSet('Some grass', terms('rush', 3)),
+            makeSet('Some grass', terms('rush', 5)),
             undefined,
         ],
         [

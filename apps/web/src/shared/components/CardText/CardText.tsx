@@ -97,8 +97,21 @@ const CardText = ({ text }: { text: string | undefined }) => {
         [segments, render]
     );
 
+    if (!shown.some(({ html }) => html !== null)) {
+        return <>{shown.map(({ value }) => value)}</>;
+    }
     return (
-        <>
+        // Sets come from strangers, and LaTeX can shift text and boxes any
+        // distance, so nothing may paint outside the card's own text. The
+        // padding leaves room for tall symbols.
+        <span
+            style={{
+                display: 'block',
+                contain: 'paint',
+                padding: '0.25em',
+                margin: '-0.25em',
+            }}
+        >
             {shown.map(({ kind, value, html }, index) => {
                 if (html === null) return value;
                 return kind === 'display' ? (
@@ -111,7 +124,7 @@ const CardText = ({ text }: { text: string | undefined }) => {
                     />
                 );
             })}
-        </>
+        </span>
     );
 };
 
