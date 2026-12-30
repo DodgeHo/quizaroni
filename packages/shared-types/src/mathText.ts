@@ -60,7 +60,7 @@ const COMMANDS: Record<string, string> = {
     sum: '∑', prod: '∏', int: '∫', iint: '∬', oint: '∮', langle: '⟨',
     rangle: '⟩', lbrace: '{', rbrace: '}', backslash: '\\', '|': '‖',
     '{': '{', '}': '}', '%': '%', $: '$', '&': '&', '#': '#', _: '_',
-    ',': ' ', ';': ' ', ':': ' ', ' ': ' ', '!': '', '\\': '; ',
+    ',': ' ', ';': ' ', ':': ' ', ' ': ' ', '!': '',
     quad: ' ', qquad: ' ', left: '', right: '', big: '', Big: '', bigg: '',
     Bigg: '', bigl: '', bigr: '', displaystyle: '', textstyle: '', limits: '',
     nolimits: '', mathrm: '', mathbf: '', mathit: '', mathsf: '', mathtt: '',
@@ -124,10 +124,31 @@ const texToPlain = (tex: string): string => {
         return one();
     };
     const until = (end: string): string => {
-        let text = '';
-        while (at < tokens.length && tokens[at] !== end) text += one();
+        const text = sequence(end);
         at += 1;
         return text.trim();
+    };
+    const sequence = (end?: string): string => {
+        let text = '';
+        while (at < tokens.length && tokens[at] !== end) {
+            const isFraction = /^\\[dt]?frac\s*$/.test(tokens[at]!);
+            const piece = one();
+            text += isFraction ? besideNeighbours(text, piece) : piece;
+        }
+        return text;
+    };
+    /** Keeps `2 1/3` from reading `21/3`, and `(1/2)²` from `1/2²`. */
+    const besideNeighbours = (before: string, fraction: string): string => {
+        let next = at;
+        while (tokens[next]?.trim() === '') next += 1;
+        if (/^[\p{L}\d^_({]|^\\(?![,;:! ]|right|end|\\)/u.test(tokens[next] ?? '')) {
+            const name = tokens[next]!.slice(1).trim();
+            if (tokens[next]![0] !== '\\' || !has(SPACED, name)) {
+                return (/\d$/.test(before) ? ' ' : '') + `(${fraction})`;
+            }
+        }
+        if (/\d$/.test(before)) return ` ${fraction}`;
+        return /[\p{L})\]}⁰-₎²³¹]$/u.test(before) ? `(${fraction})` : fraction;
     };
     const one = (): string => {
         const token = tokens[at];
@@ -175,19 +196,30 @@ const texToPlain = (tex: string): string => {
                 at = end + 1;
                 return text;
             }
-            case 'begin':
+            case 'color':
+            case 'textcolor':
+                argument();
+                return '';
+            case 'begin': {
+                const environment = argument();
+                // The columns of a table, such as {cc|c}.
+                if (/^(array|darray)$/.test(environment)) argument();
+                return ' ';
+            }
             case 'end':
                 argument();
                 return ' ';
+            case '\\':
+                // The space after a row, such as [2pt].
+                if (tokens[at] === '[') until(']');
+                return '; ';
         }
         if (has(SPACED, name)) return ` ${SPACED[name]} `;
         if (has(COMMANDS, name)) return COMMANDS[name]!;
         return ` ${name} `;
     };
 
-    let text = '';
-    while (at < tokens.length) text += one();
-    return text
+    return sequence()
         .replace(/\s+/g, ' ')
         .replace(/ (?=[),;\]}])|(?<=[([{]) /g, '')
         .trim();
