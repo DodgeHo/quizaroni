@@ -3,7 +3,7 @@ import { and, count, desc, eq, inArray } from 'drizzle-orm';
 import type { Db } from '../db';
 import { account, studyset, user, userProfile } from '../db/schema';
 import { matchesTokens } from '../public/explore';
-import { LISTED } from '../studysets/gate';
+import { OPEN_TO_ANYONE } from '../studysets/gate';
 import { isPlaceholderEmail } from '../users/placeholder-email';
 
 export const USERS_PAGE_SIZE = 20;
@@ -21,7 +21,10 @@ export type AdminUserView = {
     joinedAt: string;
     methods: SignInMethod[];
     studysets: number;
-    /** How many of those are public now; QZ_PUBLISH being off isn't counted. */
+    /**
+     * How many of those are public now, on Explore or by a share link;
+     * QZ_PUBLISH being off isn't counted.
+     */
     listedSets: number;
     bannedAt: string | null;
 };
@@ -108,7 +111,7 @@ export function listUsers(
             : matches;
         const page = rest.slice(0, USERS_PAGE_SIZE);
         const ids = page.map((row) => row.id);
-        const setCounts = (listedOnly: boolean) =>
+        const setCounts = (publicOnly: boolean) =>
             new Map(
                 tx
                     .select({ ownerId: studyset.ownerId, n: count() })
@@ -116,7 +119,7 @@ export function listUsers(
                     .where(
                         and(
                             inArray(studyset.ownerId, ids),
-                            listedOnly ? LISTED : undefined
+                            publicOnly ? OPEN_TO_ANYONE : undefined
                         )
                     )
                     .groupBy(studyset.ownerId)
