@@ -114,10 +114,32 @@ describe('marking an answer with math yourself', () => {
         }
     );
 
+    it('never shows the next answer before it is asked for', async () => {
+        show(['\\(x^2\\)', '\\(x^3\\)']);
+        fireEvent.click(await button('showAnswer'));
+        const mark = await button('wasRight');
+        const focused: Element[] = [];
+        document.addEventListener('focusin', (e) =>
+            focused.push(e.target as Element)
+        );
+        fireEvent.click(mark);
+        await waitFor(() => expect(session()?.currentCardIndex).toBe(1));
+        await button('showAnswer');
+        expect(focused).toEqual([]);
+    });
+
     it('shows the answer on Enter and keeps what was typed', async () => {
         show(['\\(x^2\\)', '\\(x^3\\)']);
         await button('showAnswer');
         fireEvent.change(field(), { target: { value: 'x squared' } });
+        fireEvent.keyPress(field(), {
+            key: 'Enter',
+            charCode: 13,
+            shiftKey: true,
+        });
+        expect(
+            screen.queryByRole('button', { name: 'typeWriteStudy.wasRight' })
+        ).toBeNull();
         fireEvent.keyPress(field(), { key: 'Enter', charCode: 13 });
         fireEvent.click(await button('wasRight'));
         expect(session()?.answers[0]).toMatchObject({ answer: 'x squared' });
