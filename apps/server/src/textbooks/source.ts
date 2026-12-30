@@ -18,7 +18,7 @@ export class TextbookSourceError extends Error {
 }
 
 // Built by https://github.com/yusufaf/quizaroni-textbooks
-const BASE_URL = 'https://textbooks.quizaroni.com/v1/';
+const BASE_URL = 'https://textbooks.quizaroni.com/v2/';
 const MAX_BYTES = 2_000_000;
 // Longer than anyone waits for an answer, so a slow download can still finish
 // and serve the next try.

@@ -48,7 +48,7 @@ type Reply = (init: RequestInit) => Response | Promise<Response>;
 export function fakeSite(bodies: Record<string, object | Reply>) {
     const calls: string[] = [];
     const fetch: TextbookFetch = async (url, init) => {
-        const path = url.pathname.replace('/v1/', '');
+        const path = url.pathname.replace('/v2/', '');
         calls.push(path);
         const body = bodies[path];
         if (!body) return new Response('', { status: 404 });

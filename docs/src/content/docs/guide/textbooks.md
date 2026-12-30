@@ -54,7 +54,8 @@ The chapter says **Already in your sets**, even if you've renamed its set. If yo
 ## What's missing
 
 - **Some books.** A few OpenStax books have no glossary Quizaroni can use. When you search for one, the page says so. You can still [import](/guide/import-and-export/) or [create](/guide/create-a-set/) your own cards for it.
-- **Terms with equations or special formatting.** Cards can't show these yet, so they're left out. The book's page says how many. This mostly affects math, physics and statistics.
+- **A few terms with images or special formatting.** Cards can't show these, so they're left out. The book's page says how many.
+- **Terms with equations, in sets you made before.** Quizaroni used to leave these out. A set you already have doesn't gain them. To get them, tick the chapter again and choose **Import as copy** in the last step.
 
 ## The credit to the book
 
