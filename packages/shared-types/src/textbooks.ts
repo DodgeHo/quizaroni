@@ -10,7 +10,7 @@ export type TextbookSummary = {
     credit: TextbookCredit;
     chapters: number;
     cards: number;
-    /** Terms left out because plain text can't show them, such as equations. */
+    /** Terms left out because plain text can't show them, such as images. */
     skipped: number;
 };
 

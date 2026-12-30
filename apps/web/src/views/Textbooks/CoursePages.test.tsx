@@ -304,7 +304,7 @@ describe('TextbookPage', () => {
         expect(screen.getByText(/Access for free at/)).toBeTruthy();
         expect(
             screen.getByText(
-                '3 terms with equations or special formatting are left out.'
+                '3 terms with images or special formatting are left out.'
             )
         ).toBeTruthy();
         expect(rows()).toEqual([
