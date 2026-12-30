@@ -12,7 +12,7 @@ import { chapterSetTitle } from './textbookSets';
 // least this much of the chapter, and little else, so that a set combined from
 // several chapters counts as none of them. The chapter's share is small because
 // a chapter can gain many cards, as when its equations were added.
-const MIN_CHAPTER_SHARE = 0.1;
+const MIN_CHAPTER_SHARE = 0.25;
 const MIN_SET_SHARE = 0.8;
 
 // The library is only loosely validated, so malformed cards are skipped.

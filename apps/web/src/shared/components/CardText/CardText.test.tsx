@@ -64,6 +64,15 @@ describe('CardText', () => {
         ).toBeNull();
     });
 
+    it('keeps a formula from painting over the page', async () => {
+        const container = await showMath(
+            '\\(\\kern-30em\\raisebox{20em}{\\colorbox{white}{Sign in}}\\)'
+        );
+        const box = container.firstElementChild as HTMLElement;
+        expect(box.style.contain).toBe('paint');
+        expect(box.contains(container.querySelector('.katex'))).toBe(true);
+    });
+
     it('survives a formula that never ends', async () => {
         const container = await showMath(
             '\\(\\def\\a{\\a\\a}\\a\\) then \\(x\\)'
