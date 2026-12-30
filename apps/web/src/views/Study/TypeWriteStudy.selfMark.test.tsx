@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-import 'fake-indexeddb/auto';
 import {
     afterEach,
     beforeAll,
@@ -26,6 +25,35 @@ import TypeWriteStudy from './TypeWriteStudy';
 
 vi.mock('react-i18next', () => ({
     useTranslation: () => ({ t: (k: string) => k }),
+}));
+// The real ones keep saving after a test ends.
+const addPendingGrade = vi.hoisted(() => vi.fn(async () => 1));
+vi.mock('state/local/repositories', () => ({
+    cardProgressRepository: {
+        addPendingGrade,
+        applyPendingGrades: vi.fn(async () => undefined),
+    },
+}));
+vi.mock('state/local/repositories/GamificationRepository', () => ({
+    gamificationRepository: {
+        getState: vi.fn(async () => undefined),
+        saveState: vi.fn(async () => undefined),
+        getCustomAchievements: vi.fn(async () => []),
+    },
+}));
+vi.mock('state/local/sync/gamificationSync', () => ({
+    pushGamificationToServer: vi.fn(async () => null),
+    mergeGamificationFromUser: vi.fn((local) => local),
+}));
+vi.mock('state/local/sync/cardProgressSync', () => ({
+    ensureCardProgressPulled: vi.fn(async () => undefined),
+}));
+vi.mock('state/local/answerQueue', () => ({
+    enqueueAnswer: vi.fn(async () => undefined),
+    completeAnswerSession: vi.fn(async () => undefined),
+}));
+vi.mock('state/local/sync/answerSync', () => ({
+    flushPendingAnswers: vi.fn(async () => undefined),
 }));
 vi.mock('shared/utilities/confetti', () => ({ fireConfetti: vi.fn() }));
 
@@ -69,6 +97,7 @@ const field = () => screen.getByLabelText('typeWriteStudy.answerLabel');
 beforeAll(() => import('components/CardText/renderMath'), 30_000);
 beforeEach(() => {
     localStorage.clear();
+    addPendingGrade.mockClear();
     useStudySessionStore.setState({ activeSession: null });
     useStudySettingsStore.setState({ byMode: {} });
     vi.stubGlobal(
@@ -111,6 +140,7 @@ describe('marking an answer with math yourself', () => {
                 true,
                 false,
             ]);
+            expect(addPendingGrade).toHaveBeenCalledTimes(2);
         }
     );
 
