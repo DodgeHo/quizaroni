@@ -50,6 +50,8 @@ Put a formula between `\(` and `\)`, written in LaTeX, and Quizaroni shows it as
 | `\(\sqrt{x + 1}\)` | a square root |
 | `\[\sum_{k=1}^{n} k\]` | a sum, on its own line |
 
+Select **Insert equation** next to **Term** or **Definition** to add the `\(` and `\)` for you, with the cursor between them. If you select text first, it goes inside. A **Preview** under the box shows how the card will look.
+
 [KaTeX's list of functions](https://katex.org/docs/supported.html) shows what else you can write. If a card shows your LaTeX instead of math, there's a mistake in it, such as a missing `}`.
 
 - A formula on its own line that is too wide for the card scrolls sideways.

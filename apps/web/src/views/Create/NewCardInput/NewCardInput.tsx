@@ -25,7 +25,10 @@ import FilePreview from './FilePreview';
 import GrowingTextarea from './GrowingTextarea';
 import ImagePreview from './ImagePreview';
 import ImageSearchDialog from './ImageSearchDialog';
+import InsertEquationButton from './InsertEquationButton';
+import MathPreview from './MathPreview';
 import RecordDialog from './RecordDialog';
+import { useInsertEquation } from './useInsertEquation';
 import {
     AUDIO_ACCEPT,
     IMAGE_ACCEPT,
@@ -178,6 +181,13 @@ const CardBody = memo(function CardBody({
     const definitionLabelId = useId();
 
     const setStateCallback = setCreatedSetCards;
+
+    const termEquation = useInsertEquation(term, (value) =>
+        updateCardValue(getPlace(), 'term', value)
+    );
+    const definitionEquation = useInsertEquation(definition, (value) =>
+        updateCardValue(getPlace(), 'definition', value)
+    );
 
     const onFileUploaded = useCallback(
         (file: CardFileMetadata, attached: boolean) => {
@@ -548,6 +558,10 @@ const CardBody = memo(function CardBody({
                                 onRecord={openRecorder}
                                 onUpload={pickFile}
                             />
+                            <InsertEquationButton
+                                association="term"
+                                onInsert={termEquation.insert}
+                            />
                             <span id={termLabelId} hidden>
                                 <CardNumberText>
                                     {(number) =>
@@ -577,6 +591,8 @@ const CardBody = memo(function CardBody({
                             }
                             multiline
                             value={term}
+                            inputRef={termEquation.fieldRef}
+                            onFocus={termEquation.onFocus}
                             InputProps={{
                                 inputComponent: GrowingTextarea,
                                 style: {
@@ -586,6 +602,7 @@ const CardBody = memo(function CardBody({
                                 },
                             }}
                         />
+                        <MathPreview text={term} />
                         {termFiles.length > 0 && (
                             <ImagePreviewGrid>
                                 {termFiles.map((file) => {
@@ -637,6 +654,10 @@ const CardBody = memo(function CardBody({
                                 onRecord={openRecorder}
                                 onUpload={pickFile}
                             />
+                            <InsertEquationButton
+                                association="definition"
+                                onInsert={definitionEquation.insert}
+                            />
                             <span id={definitionLabelId} hidden>
                                 <CardNumberText>
                                     {(number) =>
@@ -666,6 +687,8 @@ const CardBody = memo(function CardBody({
                             }
                             multiline
                             value={definition}
+                            inputRef={definitionEquation.fieldRef}
+                            onFocus={definitionEquation.onFocus}
                             InputProps={{
                                 inputComponent: GrowingTextarea,
                                 style: {
@@ -675,6 +698,7 @@ const CardBody = memo(function CardBody({
                                 },
                             }}
                         />
+                        <MathPreview text={definition} />
                         {definitionFiles.length > 0 && (
                             <ImagePreviewGrid>
                                 {definitionFiles.map((file) => {
