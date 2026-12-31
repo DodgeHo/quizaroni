@@ -36,6 +36,19 @@ export const book = (slug: string, over: object = {}) => ({
     ...over,
 });
 
+/** What a language course has instead of the fields above. */
+export const spanish = {
+    authors: ['Ada', 'Ben', 'Cy'],
+    subject: 'languages',
+    license: {
+        name: 'CC BY 4.0',
+        url: 'https://creativecommons.org/licenses/by/4.0/',
+    },
+    url: 'https://pressbooks.uiowa.edu/spanish/',
+    termLanguage: 'es',
+    definitionLanguage: 'en',
+};
+
 export const index = (...books: unknown[]) => ({
     publisher: 'OpenStax',
     books,
@@ -48,7 +61,7 @@ type Reply = (init: RequestInit) => Response | Promise<Response>;
 export function fakeSite(bodies: Record<string, object | Reply>) {
     const calls: string[] = [];
     const fetch: TextbookFetch = async (url, init) => {
-        const path = url.pathname.replace('/v1/', '');
+        const path = url.pathname.replace('/v2/', '');
         calls.push(path);
         const body = bodies[path];
         if (!body) return new Response('', { status: 404 });

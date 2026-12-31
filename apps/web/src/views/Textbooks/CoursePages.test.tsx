@@ -29,7 +29,11 @@ import { HttpError } from 'state/api/apiClient';
 import type { NewStudyset } from 'state/api/studysetsAPI';
 import type { StudyStats } from 'state/local/repositories';
 import SignedInRedirect from 'views/Login/SignedInRedirect';
-import { testBook } from '../../testing/textbooks';
+import {
+    testBook,
+    testCourse,
+    testPhrasebook,
+} from '../../testing/textbooks';
 import ChapterPage from './ChapterPage';
 import TextbookPage from './TextbookPage';
 
@@ -176,11 +180,14 @@ beforeEach(() => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     vi.stubGlobal(
         'fetch',
-        vi.fn(async (url: string) =>
-            url === `/api/textbooks/${testBook.slug}`
-                ? Response.json(testBook)
-                : new Response('{}', { status: 404 })
-        )
+        vi.fn(async (url: string) => {
+            const book = [testBook, testCourse, testPhrasebook].find(
+                ({ slug }) => url === `/api/textbooks/${slug}`
+            );
+            return book
+                ? Response.json(book)
+                : new Response('{}', { status: 404 });
+        })
     );
     stats = {};
     setLibrary();
@@ -296,6 +303,110 @@ describe('without an account', () => {
     });
 });
 
+describe('a phrasebook', () => {
+    const note = 'Written by Wikivoyage volunteers. Not checked by a teacher.';
+    const ownWords = /The lesson names are ours/;
+
+    it.each([
+        ['', 'French phrasebook'],
+        ['/1', 'Basics'],
+    ])('says who wrote it at "%s"', async (page, name) => {
+        renderAt(`/textbooks/${testPhrasebook.slug}${page}`);
+        await screen.findByRole('heading', { name });
+        expect(screen.getByText(note)).toBeTruthy();
+        expect(screen.queryByText(ownWords)).toBeNull();
+        await act(async () => {});
+    });
+
+    it.each(['', '/1'])('leaves a course as it was at "%s"', async (page) => {
+        renderAt(`/textbooks/${testCourse.slug}${page}`);
+        await screen.findByRole('heading', { level: 1, name: /Spanish|01AB/ });
+        expect(screen.queryByText(note)).toBeNull();
+        expect(screen.queryAllByText(ownWords)).toHaveLength(page ? 0 : 1);
+        await act(async () => {});
+    });
+});
+
+describe('a language course', () => {
+    const coursePath = `/textbooks/${testCourse.slug}`;
+
+    it('lists its lessons by their own names', async () => {
+        renderAt(coursePath);
+        await screen.findByRole('link', { name: 'Start: 01AB Greetings' });
+        expect(rows()).toEqual([
+            '01AB Greetings Not started',
+            '01CD Studies Not started',
+        ]);
+        expect(screen.getByText('2 lessons · 3 Cards')).toBeTruthy();
+        expect(
+            screen.getByText("2 entries that don't work as cards are left out.")
+        ).toBeTruthy();
+        expect(screen.getByText(/Rachel Klevar and Giovanni/)).toBeTruthy();
+        expect(
+            screen.getByRole('link', { name: 'Add several lessons' })
+        ).toBeTruthy();
+    });
+
+    it('shows a lesson in both languages, with Listen', async () => {
+        renderAt(`${coursePath}/1`);
+        await screen.findByRole('heading', { name: '01AB Greetings' });
+        expect(document.title).toBe(
+            'Quizaroni | Greetings: Spanish flashcards'
+        );
+        expect(screen.getByText('Lesson 1 of 2 · 2 Cards')).toBeTruthy();
+        expect(
+            screen
+                .getAllByRole('columnheader')
+                .map(({ textContent }) => textContent)
+        ).toEqual(['Spanish', 'English']);
+        expect(
+            screen.getByRole('table', { name: '01AB Greetings' })
+        ).toBeTruthy();
+        expect(screen.getAllByRole('rowheader')).toHaveLength(2);
+        expect(screen.getByText('Buenos días').lang).toBe('es');
+        expect(screen.getByText('Good morning').lang).toBe('en');
+        expect(
+            screen.getByRole('button', { name: 'Listen: Buenos días' })
+        ).toBeTruthy();
+        expect(
+            screen.getByRole('link', { name: 'Next: 01CD Studies' })
+        ).toBeTruthy();
+    });
+
+    it('makes a set that knows its languages', async () => {
+        renderAt(`${coursePath}/1`);
+        await screen.findByRole('button', { name: 'Study' });
+        await act(async () => {});
+        await pressStudy();
+        expect(mocks.createSet).toHaveBeenCalledWith(
+            expect.objectContaining({
+                title: 'Elementary Spanish I, 01AB: Greetings',
+                credits: [testCourse.credit],
+                metadata: {
+                    termLanguage: 'es',
+                    definitionLanguage: 'en',
+                    textbook: { slug: testCourse.slug, chapter: 1 },
+                },
+            })
+        );
+    });
+
+    it('lets a visitor listen to both sides of a card', async () => {
+        mocks.isAuthenticated = false;
+        renderAt(`${coursePath}/2`);
+        fireEvent.click(
+            await screen.findByRole('button', { name: 'Try 1 card' })
+        );
+        expect(screen.getByText('el libro').lang).toBe('es');
+        fireEvent.click(screen.getByRole('button', { name: 'Show answer' }));
+        for (const name of ['Listen: el libro', 'Listen: book']) {
+            expect(screen.getByRole('button', { name })).toBeTruthy();
+        }
+        fireEvent.click(screen.getByRole('button', { name: 'Next card' }));
+        expect(screen.getByText(/study the whole lesson/)).toBeTruthy();
+    });
+});
+
 describe('TextbookPage', () => {
     it('describes the book and starts with the first chapter', async () => {
         await openBook();
@@ -304,7 +415,7 @@ describe('TextbookPage', () => {
         expect(screen.getByText(/Access for free at/)).toBeTruthy();
         expect(
             screen.getByText(
-                '3 terms with equations or special formatting are left out.'
+                '3 terms with images or special formatting are left out.'
             )
         ).toBeTruthy();
         expect(rows()).toEqual([

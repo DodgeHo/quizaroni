@@ -279,12 +279,15 @@
         "title": "フリー画像を検索",
         "label": "検索ワード",
         "search": "検索",
-        "notice": "検索内容は Wikimedia Commons に送信されます。結果に年齢制限のフィルターはかかりません。",
+        "animatedOnly": "アニメーションのみ",
+        "notice": "検索内容は Wikimedia Commons に送信されます。成人向けの画像は除外されますが、一部が表示されることがあります。",
         "results": "検索結果",
         "searching": "検索中…",
         "resultCount_other": "{{count}}件の画像が見つかりました",
         "noResults": "画像が見つかりませんでした。別の言葉をお試しください。",
         "noResultsYet": "まだ画像が見つかりません。さらに読み込んで検索を続けてください。",
+        "nothingToShow": "この検索で表示できる画像はありません。別の言葉をお試しください。",
+        "someHidden": "一部の画像は、すべての方に適しているとは限らないため表示していません。",
         "busy": "Wikimedia Commons が混み合っています。少し待ってからもう一度お試しください。",
         "offline": "オフラインです。インターネットに接続してもう一度お試しください。",
         "searchFailed": "検索できませんでした。もう一度お試しください。",
@@ -334,7 +337,9 @@
     "imageGallery": {
         "open": "画像を開く: {{name}}",
         "uploaded": "{{date}}にアップロード",
-        "loadFailed": "画像を読み込めませんでした"
+        "loadFailed": "画像を読み込めませんでした",
+        "pauseAnimations": "アニメーションを一時停止",
+        "playAnimations": "アニメーションを再生"
     },
     "landing": {
         "hero": {
@@ -513,7 +518,10 @@
         "termLanguage": "用語の言語",
         "definitionLanguage": "定義の言語",
         "notSet": "未設定",
-        "hint": "発音に使われます。"
+        "hint": "発音と、入力した答えの判定に使われます。"
+    },
+    "helpTooltip": {
+        "about": "{{setting}}について"
     },
     "studysetSettings": {
         "title": "学習セットの設定",
@@ -530,12 +538,20 @@
         "showCardIndex": "カード番号を表示",
         "notes": "メモ",
         "notesDrawerAlignment": "メモドロワーの位置",
-        "notesDrawerInitialAppearance": "メモドロワーの初期表示"
+        "notesDrawerInitialAppearance": "メモドロワーの初期表示",
+        "help": {
+            "terminology": "カードの両面の呼び方です。このページ、印刷、Wordのダウンロードで使われます。",
+            "labelTerminology": "リスト表示で各カードの番号の前に付く言葉です。",
+            "showCardCount": "セットのカード枚数をカードの上に表示します。",
+            "showCardIndex": "リスト表示で各カードの番号を表示します。",
+            "notesDrawerAlignment": "メモをページの左右どちら側に開くかを選びます。",
+            "notesDrawerInitialAppearance": "このセットを開いたときに、メモを最初から開いておくかどうかを選びます。小さい画面では常に閉じた状態で始まります。"
+        }
     },
     "notesDrawer": {
         "title": "メモ",
         "sortNotes": "メモを並べ替え",
-        "openNotesDrawer": "メモドロワーを開く",
+        "closeNotesDrawer": "メモを閉じる",
         "aToZ": "A → Z",
         "zToA": "Z → A",
         "newestFirst": "新しい順",
@@ -722,6 +738,7 @@
         "hideButtons": "ボタンを隠す",
         "expandButtons": "ボタンを表示",
         "importCards": "カードをインポート",
+        "importLicenseConflict": "これらのカードを追加すると、組み合わせることのできない2つのライセンス（CC BY-SA 4.0とCC BY-NC-SA 4.0）がこの学習セットに含まれることになります。保存すると、「探す」での公開やリンクでの共有ができなくなり（すでに公開・共有している場合は停止します）、クレジットも削除できません。避けるには、カードを別の学習セットにインポートしてください。",
         "swapAll": "すべて入れ替え",
         "reverseCards": "カードを反転",
         "saveFailed": "変更を保存できませんでした。このページを開いたまま、接続を確認してもう一度お試しください。",
@@ -950,28 +967,39 @@
     },
     "textbooks": {
         "title": "教科書",
-        "intro": "無料のOpenStax教科書の重要用語から、章ごとに学習セットを作成します。",
+        "intro": "無料のオープン教科書から、章またはレッスンごとに学習セットを作成します。",
         "start": "教科書から始める",
         "browse": "教科書を見る",
+        "learnLanguage": "言語を学ぶ",
         "search": "本を検索",
         "bookCount_other": "{{count}}冊",
         "chapterCount_other": "{{count}}章",
+        "chapterCount_lesson_other": "{{count}}レッスン",
         "missing": "この本の重要用語はありません。OpenStaxの本の中には、利用できる用語集がないものがあります。",
         "missingNamed": "{{titles}}の重要用語はありません。OpenStaxの本の中には、利用できる用語集がないものがあります。",
         "createSet": "セットを作成",
         "allBooks": "すべての教科書",
         "chooseChapters": "章を選択",
+        "chooseChapters_lesson": "レッスンを選択",
         "checkSets": "新しいセットを確認",
         "selectAll": "すべての章を選択",
+        "selectAll_lesson": "すべてのレッスンを選択",
         "inLibrary": "すでにセットにあります",
         "preview": "プレビュー",
         "previewChapter": "第{{number}}章「{{title}}」をプレビュー",
+        "previewChapter_lesson": "レッスン{{number}}「{{title}}」をプレビュー",
         "noneSelected": "章が選択されていません",
+        "noneSelected_lesson": "レッスンが選択されていません",
         "selectedCount_other": "{{count}}章を選択中",
+        "selectedCount_lesson_other": "{{count}}レッスンを選択中",
         "continue": "続ける",
-        "skipped_other": "数式や特殊な書式を含む{{count}}個の用語は除かれています。",
+        "skipped_other": "画像や特殊な書式を含む{{count}}個の用語は除かれています。",
+        "skipped_lesson_other": "カードに適さない{{count}}個の項目は除かれています。",
+        "ownWords": "単語と訳は教科書のものです。レッスン名はQuizaroniが付けました。",
+        "byVolunteers": "Wikivoyageのボランティアが書いたものです。教師による確認は受けていません。",
         "moreChapters": "ほかの章を選ぶ",
-        "leftFailed_other": "{{count}}個のセットを作成できませんでした。理由は教科書のページの「複数の章を追加」で確認できます。",
+        "moreChapters_lesson": "ほかのレッスンを選ぶ",
+        "leftFailed_other": "{{count}}個のセットを作成できませんでした。理由は、セットを追加したページで確認できます。",
         "loadFailed": "教科書を読み込めませんでした。",
         "offline": "オフラインです。教科書を見るにはインターネットに接続してください。",
         "otherSubject": "ほかの科目に、検索に一致する本があります。",
@@ -985,6 +1013,7 @@
         "allStudied": "すべてのカードを学習しました。次の復習: {{when}}。",
         "progressFailed": "学習の進み具合を読み込めませんでした。",
         "bookTabTitle": "{{title}}の暗記カード",
+        "lessonTabTitle": "{{title}}: {{language}}の暗記カード",
         "tryCards_other": "カードを{{count}}枚試す",
         "tryPosition": "カード {{number}} / {{total}}",
         "showAnswer": "答えを表示",
@@ -994,15 +1023,20 @@
         "tryDone_other": "アカウントがあれば、{{count}}枚のカードをすべて学習できます。忘れそうになる直前に各カードがもう一度表示されます。",
         "loginToStudy_other": "アカウントをお持ちの方は、ログインして{{count}}枚すべてを学習できます。",
         "addSeveral": "複数の章を追加",
+        "addSeveral_lesson": "複数のレッスンを追加",
         "chapterNumber": "第{{number}}章",
+        "chapterNumber_lesson": "レッスン {{number}} / {{total}}",
         "study": "学習",
         "copyLink": "リンクをコピー",
         "copyFailed": "リンクをコピーできませんでした。アドレスバーからコピーしてください。",
         "backToBook": "{{title}}に戻る",
         "chapterIn": "{{title}} 第{{number}}章",
+        "chapterIn_lesson": "{{title}} レッスン {{number}} / {{total}}",
         "nextChapter": "次へ: {{title}}",
         "startOffline": "オフラインです。この章を始めるには接続してください。",
-        "startFailed": "この章を始められませんでした。もう一度お試しください。"
+        "startOffline_lesson": "オフラインです。このレッスンを始めるには接続してください。",
+        "startFailed": "この章を始められませんでした。もう一度お試しください。",
+        "startFailed_lesson": "このレッスンを始められませんでした。もう一度お試しください。"
     },
     "footer": {
         "socials": "SNS",
@@ -1056,7 +1090,9 @@
             "selectTile": "タイル 1〜9 を選択",
             "moveHighlight": "ハイライトを移動",
             "confirm": "確認 / 次へ",
-            "submit": "解答を送信"
+            "submit": "解答を送信",
+            "countRight": "正解にする",
+            "countWrong": "不正解にする"
         }
     },
     "pwa": {
@@ -1084,6 +1120,7 @@
         "cardCount_other": "カード{{count}}枚",
         "combineAndGo": "組み合わせて開始",
         "failed": "セットを組み合わせられませんでした。もう一度お試しください。",
+        "licenseConflict": "これらのセットには、組み合わせることのできない2つのライセンス（CC BY-SA 4.0とCC BY-NC-SA 4.0）のカードが含まれています。新しいセットは作成できますが、公開やリンクでの共有はできず、クレジットも削除できません。",
         "currentlyCombining": "現在の組み合わせ",
         "combineOptions": "組み合わせオプション",
         "titleLabel": "組み合わせ後のセットのタイトル",

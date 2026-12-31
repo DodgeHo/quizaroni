@@ -139,6 +139,7 @@ describe('GET /api/images/search', () => {
             `q=${'x'.repeat(201)}`,
             'q=a&cursor=-1',
             'q=a&cursor=1e3',
+            'q=a&animated=yes',
         ]) {
             expect((await get(bad)).status).toBe(400);
         }
@@ -149,6 +150,21 @@ describe('GET /api/images/search', () => {
             nextCursor: '20',
         });
         expect(upstream.calls[0]!.url.searchParams.get('gsroffset')).toBe('40');
+        await get('q=cell&animated=1');
+        expect(upstream.calls[1]!.url.searchParams.get('gsrsearch')).toBe(
+            'cell filemime:image/gif'
+        );
+    });
+
+    test('never sends a search for adult images', async () => {
+        const upstream = fakeCommons(lookup);
+        const s = await setup({ fetch: upstream.fetch });
+        const res = await apiGet(s.h, '/api/images/search?q=free%20PORN', {
+            cookie: s.cookie,
+        });
+        expect(res.status).toBe(200);
+        expect(await res.json()).toEqual({ images: [], hidden: true });
+        expect(upstream.calls).toHaveLength(0);
     });
 
     test('says when to try again, and never logs the search', async () => {
@@ -352,6 +368,17 @@ describe('POST /api/images/import', () => {
             s.h.close();
             h = undefined;
         }
+    });
+
+    test('refuses an image the search would hide, without downloading it', async () => {
+        const upstream = fakeCommons(
+            () => pagesReply([commonsPage({ Categories: 'Nude women' })]),
+            () => imageReply()
+        );
+        const s = await setup({ fetch: upstream.fetch });
+        expect((await importImage(s)).status).toBe(404);
+        expect(upstream.calls).toHaveLength(1);
+        expect(await filesOf(s)).toEqual([]);
     });
 
     test('stores nothing when the client is gone', async () => {

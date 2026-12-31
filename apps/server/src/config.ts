@@ -80,7 +80,7 @@ Options (each can also be set with the QZ_* environment variable shown):
   --insecure-cookies <bool>  Allow session cookies over plain HTTP, for a trusted LAN without HTTPS (QZ_INSECURE_COOKIES, default false)
   --ai-chat <bool>     Let signed-in users chat with an AI provider through this server, using their own API key (QZ_AI_CHAT, default true)
   --image-search <bool>  Let signed-in users search Wikimedia Commons for free images and add them to cards, still in development (QZ_IMAGE_SEARCH, default false)
-  --textbooks <bool>   Let users make study sets from the key terms of free OpenStax textbooks; anyone can read the textbook pages (QZ_TEXTBOOKS, default false)
+  --textbooks <bool>   Let users make study sets from free open textbooks; anyone can read the textbook pages (QZ_TEXTBOOKS, default false)
   --drive-backup <bool>  Let users back up their study sets to their own Google Drive every week; needs QZ_GOOGLE_CLIENT_ID and QZ_GOOGLE_CLIENT_SECRET (QZ_DRIVE_BACKUP, default false)
   --publish <bool>     Let users publish sets to Explore and share them by public link; off hides published sets until it's on again (QZ_PUBLISH, default true)
   --min-age <number>   Ask for birth month and year at sign-up and refuse anyone younger than this, 0 for off (QZ_MIN_AGE, default 0)
@@ -112,13 +112,26 @@ Email (env only, optional; without it, reset and invite messages go to the admin
   QZ_REPORT_NOTIFY_EMAIL
                         Address to email when someone reports a public set (needs SMTP; off when unset)
 
-Sign in with Google or GitHub (env only, optional; each provider needs both its id and its secret):
+Sign in with Google, GitHub or Microsoft (env only, optional; each provider needs both its id and its secret):
   QZ_GOOGLE_CLIENT_ID      OAuth client id from Google Cloud Console
   QZ_GOOGLE_CLIENT_SECRET  Its client secret; register <public URL>/api/auth/callback/google as a redirect URI
   QZ_GITHUB_CLIENT_ID      Client id of a GitHub OAuth App
   QZ_GITHUB_CLIENT_SECRET  Its client secret; set <public URL>/api/auth/callback/github as the callback URL
+  QZ_MICROSOFT_CLIENT_ID      Application (client) id of a Microsoft Entra app registration
+  QZ_MICROSOFT_CLIENT_SECRET  Its client secret; register <public URL>/api/auth/callback/microsoft as a redirect URI
                            New accounts can sign up with them only while registration is open. An existing
-                           account links only if its email is verified (the admin and imported accounts)`;
+                           account links only if its email is verified (the admin and imported accounts), and
+                           never to Microsoft
+
+Single sign-on with your own OpenID Connect provider (env only, optional):
+  QZ_OIDC_ISSUER         Issuer URL of the provider, https:// (http:// on localhost only)
+  QZ_OIDC_CLIENT_ID      Client id Quizaroni has there
+  QZ_OIDC_CLIENT_SECRET  Its client secret; register <public URL>/api/auth/callback/oidc as a redirect URI
+  QZ_OIDC_NAME           Name on the sign-in button (default SSO)
+  QZ_OIDC_TRUST_EMAIL    Treat an email as verified when the provider doesn't say (default false). Only for
+                         providers where people can't choose their own email
+  QZ_OIDC_ALLOW_SIGNUP   Give anyone the provider accepts an account, even while registration is
+                         invite-only (default false). Can't be used with QZ_MIN_AGE`;
 
 const ENV_NAMES = {
     'data-dir': 'QZ_DATA_DIR',
@@ -228,7 +241,7 @@ function parseMinAge({ value, source }: Setting): number {
 const TRUE_VALUES = new Set(['true', '1', 'yes']);
 const FALSE_VALUES = new Set(['false', '0', 'no']);
 
-function parseBoolean({ value, source }: Setting): boolean {
+export function parseBoolean({ value, source }: Setting): boolean {
     const normalized = value.trim().toLowerCase();
     if (TRUE_VALUES.has(normalized)) return true;
     if (FALSE_VALUES.has(normalized)) return false;

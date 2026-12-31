@@ -29,7 +29,7 @@ Have the cards somewhere else already? [Import them](/guide/import-and-export/) 
 Each card has buttons for:
 
 - **Drag to reorder**: drag the handle to move the card.
-- **Change card text color** and **Change card background color**.
+- **Change card text color** and **Change card background color**: see [Color a card](#color-a-card).
 - **Swap term and definition**.
 - **Duplicate**, and **Delete this card**.
 
@@ -38,6 +38,21 @@ Above the list, **Swap All** swaps the term and definition of every card, and **
 Quizaroni marks cards that look like copies of another card, such as **Duplicate of card 3**.
 
 Under **Advanced** you can add several blank cards at once, clear all empty cards, or reverse the cards. A card with an image or audio isn't empty, even without text.
+
+## Color a card
+
+Select **Change card text color** or **Change card background color** on the card. Then either:
+
+- Choose one of your **Named colors**. The ones you used last on this device come first, and a check mark shows the card's current color.
+- Mix a color in the picker, or type its hex code.
+
+The picker stays open so you can compare colors. Press Escape or select outside it to close it.
+
+To use a color again on other cards, select **Save as a named color**, give it a name and select **Create Named Color**. Close the dialog, and the new color is at the top of the list. **Manage** lets you rename, change or delete your named colors. Cards you already colored keep their color.
+
+**Remove color** takes the color off the card. **Show color in the editor** shows or hides it while you edit, and doesn't change what is saved.
+
+On the set's page, colors are hidden until you turn on **Text Color** and **Background Color** in the **Control Menu**.
 
 ## Write math
 
@@ -50,6 +65,8 @@ Put a formula between `\(` and `\)`, written in LaTeX, and Quizaroni shows it as
 | `\(\sqrt{x + 1}\)` | a square root |
 | `\[\sum_{k=1}^{n} k\]` | a sum, on its own line |
 
+Select **Insert equation** next to **Term** or **Definition** to add the `\(` and `\)` for you, with the cursor between them. If you select text first, it goes inside. A **Preview** under the box shows how the card will look.
+
 [KaTeX's list of functions](https://katex.org/docs/supported.html) shows what else you can write. If a card shows your LaTeX instead of math, there's a mistake in it, such as a missing `}`.
 
 - A formula on its own line that is too wide for the card scrolls sideways.
@@ -61,6 +78,8 @@ Put a formula between `\(` and `\)`, written in LaTeX, and Quizaroni shows it as
 ## Add images
 
 Select the image button next to a card's **Term** or **Definition** and pick a picture, or drag an image onto the box. If the button opens a menu, select **Upload image** first. PNG, JPEG, GIF and WebP work, up to 25 MB each.
+
+A card with a GIF has a **Pause animations** button, which stops every GIF until you select **Play animations** or reload the page. If your device is set to reduce motion, GIFs start paused.
 
 Quizaroni removes the location, camera details and other hidden information from an image when you add it. Images added before version 0.13.0 may still have them, unless the person who runs your server has [cleaned them](/self-host/backups-and-upgrades/#clean-images-added-before-version-0130). To remove them yourself, delete the image and select **Save Changes**, then select **Edit Study Set** and add the image again. HDR JPEG photos are stored as standard photos, so they can look less bright on an HDR screen.
 
@@ -77,12 +96,16 @@ Available when your server has image search turned on. It's off by default. Admi
 :::
 
 1. Select the image button next to **Term** or **Definition**, then **Search free images**.
-2. Check the words in **Search for**, which starts with the card's term, and select **Search**.
+2. Check the words in **Search for**, which starts with the card's term, and select **Search**. To find only moving images (GIFs), turn on **Animated only**. It works best for science, math and computing.
 3. Select an image to add it to the card. **Load more** shows more results, and **Source** opens an image's page on Wikimedia Commons.
 
 The images come from Wikimedia Commons, and their licenses let you use them for free. Many ask you to name the author, so Quizaroni shows the license and author under the image, and the full credit when you open it. Printed sets list the credits too.
 
-Results aren't filtered for age. Your search words go to Wikimedia through your Quizaroni server, and your browser loads the previews from Wikimedia.
+Quizaroni leaves out images that Wikimedia Commons labels as sexual or as photos of nudity, and photos labelled as showing corpses or mutilation. Paintings, sculptures, diagrams, and pictures of wounds and diseases still show up. The filter goes by an image's title, description and categories, not by looking at the image, so a badly labelled one can get through, and a harmless one is sometimes left out. An image without any useful labels is left out too. Searches for adult images only aren't sent at all.
+
+When images were left out, the search says **Some images were hidden because they may not suit everyone.** If that leaves nothing to show, it says **No images to show for this search. Try other words.**
+
+The **Source** link opens Wikimedia Commons, which isn't filtered. Your search words go to Wikimedia through your Quizaroni server, and your browser loads the previews from Wikimedia.
 
 ## Add audio
 
@@ -137,7 +160,7 @@ In the editor, select **Save Changes** to keep them. In **Study Set Settings** t
 
 Your own [**Text-to-Speech Voice**](/guide/profile-and-settings/) is used when it speaks the language. Otherwise Quizaroni picks one of your device's voices that does. If there's none, it uses your usual voice. Text in parentheses, such as "dormir (o-ue)", isn't read aloud on a side that has a language.
 
-If the two languages are different, the study modes also get a [**Listen**](/guide/study-modes/#listen-to-a-word) button. It never uses a voice for another language.
+If the two languages are different, the study modes also get a [**Listen**](/guide/study-modes/#listen-to-a-word) button. It never uses a voice for another language. [Type & Write](/guide/study-modes/#sets-in-two-languages) also checks typed answers by language, with accents and articles in mind.
 
 **Swap All** in the editor swaps the languages too. People who save a copy of your set get its languages.
 
@@ -156,7 +179,7 @@ On the set's page, the buttons under the description include:
 - **Edit Study Set**: change the title, cards and labels.
 - **Duplicate Study Set**: make a copy.
 - **Delete Study Set**: delete the set. This can't be undone. A set that's assigned in a class can't be deleted; see [Delete an assigned set](/guide/classes-for-teachers/#delete-an-assigned-set).
-- **Study Set Settings**: rename **Term** and **Definition** for this set, for example to **Question** and **Answer**, and set the languages.
+- **Study Set Settings**: rename **Term** and **Definition** for this set, for example to **Question** and **Answer**, set the languages, and choose how the set's page shows card numbers and notes. Select the help icon next to a setting to see what it does.
 
 To share a set with everyone, [publish it to Explore](/guide/explore/#publish-a-set). To share it only with people you choose, [create a share link](/guide/explore/#share-a-set-by-link).
 
@@ -170,3 +193,5 @@ To merge sets into a new one:
 4. Select **Combine & Go**.
 
 Quizaroni makes a new set. The original sets don't change.
+
+If the sets have cards under both CC BY-SA 4.0 and CC BY-NC-SA 4.0, such as a phrasebook and most OpenStax books, a warning appears above the lists. You can still combine them, but you can't [publish the new set](/guide/explore/#publish-a-set) or share it by link, and its credits can't be removed.

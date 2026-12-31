@@ -23,7 +23,7 @@ A single new set opens on its own page. For several, you get a list with a link 
 
 You can go to another page in Quizaroni while the sets are being created and their images and audio added, and a message tells you when they're done. Keep the tab open until then: your browser asks before you close or reload it. If a set couldn't be created, the import page says why, and offers **Try again** when that can help.
 
-On servers with [textbooks](/guide/textbooks/) turned on, the import page also has **Start from a textbook**, which makes sets from the key terms of free OpenStax books.
+On servers with [textbooks](/guide/textbooks/) turned on, the import page also has **Start from a textbook**, which makes sets from free open textbooks.
 
 ### Large decks
 
@@ -154,6 +154,8 @@ If the import page says the download doesn't include study sets, download it aga
 5. Select **Preview**. Untick any cards you don't want. Cards that are already in the set are flagged too.
 6. Select **Import 3 cards** (the number matches what you ticked).
 7. Select **Save Changes**. Imported cards are added to the editor, and aren't saved until you do.
+
+The preview warns you if the cards would give the set two licenses that can't be combined, CC BY-SA 4.0 and CC BY-NC-SA 4.0. Such a set can't be [on Explore](/guide/explore/#publish-a-set) or shared by link, and its credits can't be removed. If it's already on **Explore** or has a share link, saving takes it off and turns the link off. Import the cards into a separate set instead.
 
 ![The Import Cards dialog showing the "Preview your cards" step and "Found 3 cards", with a Term and Definition column, every row ticked, and the Import 3 cards button.](../../../assets/guide/import.png)
 

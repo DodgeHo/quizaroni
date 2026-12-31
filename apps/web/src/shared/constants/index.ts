@@ -403,11 +403,6 @@ export const NOTES_DRAWER_INITIAL_APPEARANCE_OPTIONS = [
     },
 ];
 
-export const AI_PANEL_POSITIONS = {
-    LEFT: 'left',
-    RIGHT: 'right',
-} as const;
-
 export const MAX_AI_CONTEXT_CARDS = 50;
 
 export const CARD_COUNT_VISIBILITY = {
@@ -457,6 +452,17 @@ export const TIME_FORMATS = {
     TWENTY_FOUR_HOUR: '24h',
 } as const;
 
+// The Customization tab's settings that aren't theme prefs.
+export const CUSTOMIZATION_DEFAULTS = {
+    preferredDateFormat: DATE_FORMATS.MDY,
+    preferredTimeFormat: TIME_FORMATS.TWELVE_HOUR,
+    showSeconds: false,
+    confirmDestructiveActions: true,
+    defaultDownloadFormat: DOWNLOAD_FILE_TYPES.JSON,
+    ttsVoice: '',
+    hapticsEnabled: true,
+} satisfies Partial<User['metadata']>;
+
 export const DEFAULT_USER_DATA: User = {
     createdAt: new Date().toISOString(),
     email: '',
@@ -466,12 +472,7 @@ export const DEFAULT_USER_DATA: User = {
         fontSizeScale: 1,
         homeView: 'table',
         namedColors: [],
-        preferredDateFormat: DATE_FORMATS.MDY,
-        preferredTimeFormat: TIME_FORMATS.TWELVE_HOUR,
-        showSeconds: false,
-        confirmDestructiveActions: true,
-        defaultDownloadFormat: DOWNLOAD_FILE_TYPES.JSON,
-        ttsVoice: '',
+        ...CUSTOMIZATION_DEFAULTS,
     },
     username: '',
     userUUID: '',

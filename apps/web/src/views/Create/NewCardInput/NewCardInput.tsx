@@ -25,7 +25,10 @@ import FilePreview from './FilePreview';
 import GrowingTextarea from './GrowingTextarea';
 import ImagePreview from './ImagePreview';
 import ImageSearchDialog from './ImageSearchDialog';
+import InsertEquationButton from './InsertEquationButton';
+import MathPreview from './MathPreview';
 import RecordDialog from './RecordDialog';
+import { useInsertEquation } from './useInsertEquation';
 import {
     AUDIO_ACCEPT,
     IMAGE_ACCEPT,
@@ -95,12 +98,6 @@ const CardSlot = styled('div')({
     pointerEvents: 'none',
     '& > *': { pointerEvents: 'auto' },
     '@media print': { contentVisibility: 'visible' },
-    // The colour picker hangs out of the card, over the next one.
-    '&:has([data-picker-open])': {
-        contentVisibility: 'visible',
-        position: 'relative',
-        zIndex: 1,
-    },
     // Every card is its own layer, so without this later ones cover it.
     '&[data-dragging]': { opacity: 0.5, zIndex: 1 },
 });
@@ -178,6 +175,13 @@ const CardBody = memo(function CardBody({
     const definitionLabelId = useId();
 
     const setStateCallback = setCreatedSetCards;
+
+    const termEquation = useInsertEquation(term, (value) =>
+        updateCardValue(getPlace(), 'term', value)
+    );
+    const definitionEquation = useInsertEquation(definition, (value) =>
+        updateCardValue(getPlace(), 'definition', value)
+    );
 
     const onFileUploaded = useCallback(
         (file: CardFileMetadata, attached: boolean) => {
@@ -366,15 +370,11 @@ const CardBody = memo(function CardBody({
         [addFiles]
     );
 
-    const [localTextColor, setLocalTextColor] = useState(textColor);
-    const [localBackgroundColor, setLocalBackgroundColor] =
-        useState(backgroundColor);
-
     const [applyTextColor, setApplyTextColor] = useState<boolean>(false);
     const [applyBackgroundColor, setApplyBackgroundColor] =
         useState<boolean>(false);
-    const displayBackgroundColor = applyBackgroundColor && localBackgroundColor;
-    const displayTextColor = applyTextColor && localTextColor;
+    const displayBackgroundColor = applyBackgroundColor && backgroundColor;
+    const displayTextColor = applyTextColor && textColor;
 
     // Filter files by association
     const termFiles = useMemo(
@@ -460,9 +460,7 @@ const CardBody = memo(function CardBody({
         <NewCard
             raised
             sx={{
-                background: displayBackgroundColor
-                    ? localBackgroundColor
-                    : undefined,
+                background: displayBackgroundColor || undefined,
             }}
         >
             <SimpleFlexContainer
@@ -501,13 +499,11 @@ const CardBody = memo(function CardBody({
                         applyTextColor={applyTextColor}
                         getCreatedSetCards={getCreatedSetCards}
                         getPlace={getPlace}
-                        localBackgroundColor={localBackgroundColor}
-                        localTextColor={localTextColor}
+                        backgroundColor={backgroundColor}
+                        textColor={textColor}
                         onColorChange={onColorChange}
                         setApplyBackgroundColor={setApplyBackgroundColor}
                         setApplyTextColor={setApplyTextColor}
-                        setLocalBackgroundColor={setLocalBackgroundColor}
-                        setLocalTextColor={setLocalTextColor}
                         setStateCallback={setStateCallback}
                         updateCardValue={updateCardValue}
                     />
@@ -548,6 +544,10 @@ const CardBody = memo(function CardBody({
                                 onRecord={openRecorder}
                                 onUpload={pickFile}
                             />
+                            <InsertEquationButton
+                                association="term"
+                                onInsert={termEquation.insert}
+                            />
                             <span id={termLabelId} hidden>
                                 <CardNumberText>
                                     {(number) =>
@@ -577,14 +577,18 @@ const CardBody = memo(function CardBody({
                             }
                             multiline
                             value={term}
+                            inputRef={termEquation.fieldRef}
+                            onFocus={termEquation.onFocus}
                             InputProps={{
                                 inputComponent: GrowingTextarea,
                                 style: {
-                                    color: displayTextColor
-                                        ? localTextColor
-                                        : undefined,
+                                    color: displayTextColor || undefined,
                                 },
                             }}
+                        />
+                        <MathPreview
+                            text={term}
+                            color={displayTextColor || undefined}
                         />
                         {termFiles.length > 0 && (
                             <ImagePreviewGrid>
@@ -637,6 +641,10 @@ const CardBody = memo(function CardBody({
                                 onRecord={openRecorder}
                                 onUpload={pickFile}
                             />
+                            <InsertEquationButton
+                                association="definition"
+                                onInsert={definitionEquation.insert}
+                            />
                             <span id={definitionLabelId} hidden>
                                 <CardNumberText>
                                     {(number) =>
@@ -666,14 +674,18 @@ const CardBody = memo(function CardBody({
                             }
                             multiline
                             value={definition}
+                            inputRef={definitionEquation.fieldRef}
+                            onFocus={definitionEquation.onFocus}
                             InputProps={{
                                 inputComponent: GrowingTextarea,
                                 style: {
-                                    color: displayTextColor
-                                        ? localTextColor
-                                        : undefined,
+                                    color: displayTextColor || undefined,
                                 },
                             }}
+                        />
+                        <MathPreview
+                            text={definition}
+                            color={displayTextColor || undefined}
                         />
                         {definitionFiles.length > 0 && (
                             <ImagePreviewGrid>

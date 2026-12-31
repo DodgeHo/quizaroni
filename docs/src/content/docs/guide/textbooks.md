@@ -1,6 +1,6 @@
 ---
 title: Sets from textbooks
-description: Study the key terms of free OpenStax textbooks chapter by chapter, and see how far you've got.
+description: Study free open textbooks chapter by chapter, and see how far you've got.
 sidebar:
   order: 3.5
 ---
@@ -51,10 +51,28 @@ They're ordinary sets after that: edit the cards, add your own and study them in
 
 The chapter says **Already in your sets**, even if you've renamed its set. If you tick it anyway, it's left out unless you choose **Import as copy** in the last step.
 
+## Language courses
+
+Some books are language courses. Their chapters are lessons, and each lesson is a list of words with their translations.
+
+- On **Explore**, **Learn a language** has a button for each course.
+- The lesson's page shows both languages side by side. Select the speaker button next to a word to hear it. It uses your device's voices, so you may need to [add one](/guide/add-a-voice/).
+- The set you make already has its **Term language** and **Definition language**, so [Type & Write](/guide/study-modes/#sets-in-two-languages) checks your answers by language.
+- Everything else works as it does for chapters. The buttons say lesson instead, such as **Add several lessons**.
+
+The words and translations are the book's own. Entries that don't work as cards, such as unfinished sentences, are left out, and the course's page says how many. The [AI assistant](/guide/ai-assistant/) works with these sets.
+
+### Phrasebooks
+
+A travel phrasebook from [Wikivoyage](https://en.wikivoyage.org/wiki/Phrasebooks) is a language course too, with a lesson for each of its sections. Its pages say **Written by Wikivoyage volunteers. Not checked by a teacher.** Check a phrase somewhere else before you rely on it.
+
+Phrasebooks are licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), which can't be combined with the license of most OpenStax books. Keep their cards in separate sets: a set with both [can't be published or shared by link](/guide/explore/#publish-a-set).
+
 ## What's missing
 
 - **Some books.** A few OpenStax books have no glossary Quizaroni can use. When you search for one, the page says so. You can still [import](/guide/import-and-export/) or [create](/guide/create-a-set/) your own cards for it.
-- **Terms with equations or special formatting.** Cards can't show these yet, so they're left out. The book's page says how many. This mostly affects math, physics and statistics.
+- **A few terms with images or special formatting.** Cards can't show these, so they're left out. The book's page says how many.
+- **Terms with equations, in sets you made before.** Quizaroni used to leave these out. A set you already have doesn't gain them. To get them, tick the chapter again and choose **Import as copy** in the last step.
 
 ## The credit to the book
 
@@ -62,6 +80,6 @@ The books are free to reuse as long as they're credited, so a set made from one 
 
 You can [publish these sets to Explore](/guide/explore/#publish-a-set). Most OpenStax books are licensed [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), which doesn't allow commercial use, and the whole set is shared under the book's license.
 
-The [AI assistant](/guide/ai-assistant/) is off for these sets, because OpenStax doesn't allow its books in AI tools.
+The [AI assistant](/guide/ai-assistant/) is off for sets from OpenStax books, because OpenStax doesn't allow its books in AI tools.
 
-Quizaroni isn't affiliated with or endorsed by OpenStax.
+Quizaroni isn't affiliated with or endorsed by OpenStax or any other publisher of these books.

@@ -60,6 +60,8 @@ const image = (pageId: number) => ({
 type Reply = () => Response | Promise<Response>;
 const page = (ids: number[], nextCursor?: string) => () =>
     Response.json({ images: ids.map(image), nextCursor });
+const hiddenPage = (ids: number[], nextCursor?: string) => () =>
+    Response.json({ images: ids.map(image), nextCursor, hidden: true });
 const busy = () => Response.json({}, { status: 503 });
 const stored = (name: string) => () =>
     Response.json({
@@ -264,6 +266,48 @@ it('starts with the term and sends nothing until asked', async () => {
     );
     const source = screen.getByRole('link', { name: /imageCredit.source/ });
     expect(button.contains(source)).toBe(false);
+});
+
+it('searches again for animated images only, and keeps focus on the switch', async () => {
+    await openDialog();
+    const toggle = screen.getByRole('checkbox', {
+        name: 'imageSearch.animatedOnly',
+    });
+    fireEvent.click(toggle);
+    fireEvent.click(toggle);
+    expect(searchCalls).toHaveLength(0);
+
+    searches = [
+        page([1], '20'),
+        busy,
+        () =>
+            Response.json({
+                images: [
+                    {
+                        ...image(2),
+                        imageUrl: 'https://upload.wikimedia.org/2.gif',
+                    },
+                ],
+            }),
+    ];
+    submit();
+    await result(1);
+    expect(searchCalls[0]!.searchParams.has('animated')).toBe(false);
+    expect(
+        screen.queryByRole('button', { name: 'imageGallery.pauseAnimations' })
+    ).toBeNull();
+    // Leaves a place to move focus to, which the switch must drop.
+    fireEvent.click(
+        screen.getByRole('button', { name: 'imageSearch.loadMore' })
+    );
+    toggle.focus();
+    fireEvent.click(toggle);
+    await waitFor(() => expect(searchCalls.length).toBeGreaterThan(2));
+    await result(2);
+    expect(searchCalls[2]!.searchParams.get('animated')).toBe('1');
+    expect(searchCalls[2]!.searchParams.get('q')).toBe('photosynthesis');
+    expect(document.activeElement).toBe(toggle);
+    screen.getByRole('button', { name: 'imageGallery.pauseAnimations' });
 });
 
 it('adds the chosen image to the right side and returns focus', async () => {
@@ -474,6 +518,29 @@ it('does not say nothing was found while there is more to load', async () => {
     searches = [page([], '40')];
     submit();
     await waitFor(() => expect(status()).toBe('imageSearch.noResultsYet'));
+});
+
+it('says when images were hidden, whichever page they were on', async () => {
+    await openDialog();
+    searches = [hiddenPage([1], '40'), page([2])];
+    submit();
+    await result(1);
+    expect(status()).toBe('imageSearch.resultCount:1 imageSearch.someHidden');
+    loadMore();
+    await result(2);
+    expect(status()).toBe('imageSearch.resultCount:2 imageSearch.someHidden');
+});
+
+it('says there is nothing to show when every image was hidden', async () => {
+    await openDialog();
+    searches = [hiddenPage([], '40'), hiddenPage([])];
+    submit();
+    await waitFor(() => expect(status()).toBe('imageSearch.noResultsYet'));
+    loadMore();
+    await waitFor(() => expect(status()).toBe('imageSearch.nothingToShow'));
+    expect(
+        screen.queryByRole('button', { name: 'imageSearch.loadMore' })
+    ).toBeNull();
 });
 
 it('searches for new words while an earlier search is running', async () => {

@@ -102,6 +102,11 @@
     "addCardsToUnlock": "Ajoutez des cartes pour débloquer ce mode",
     "loading": "Chargement...",
     "typeWriteStudy": {
+        "showAnswer": "Afficher la réponse",
+        "selfMarkHint": "Cette réponse contient des formules : c'est donc vous qui la corrigez. Tapez-la ou cherchez-la sur papier.",
+        "correctAnswer": "La réponse",
+        "wasRight": "J'avais raison",
+        "wasWrong": "J'avais tort",
         "typeDefinitionBelow": "Tapez la définition ci-dessous :",
         "typeTermBelow": "Tapez le terme ci-dessous :",
         "answerPlaceholder": "Saisissez votre réponse...",
@@ -116,7 +121,22 @@
         "difficultyMedium": "moyenne",
         "difficultyHard": "difficile",
         "feedbackCorrect": "✓ Correct !",
-        "feedbackIncorrect": "✗ Incorrect. La bonne réponse est : « {{answer}} »"
+        "feedbackIncorrect": "✗ Incorrect",
+        "dontKnow": "Je ne sais pas",
+        "feedbackClose": "Presque",
+        "cardSays": "Cette carte indique",
+        "noteAccents": "Vérifiez les accents",
+        "noteInFull": "En entier",
+        "noteArticle": "Vérifiez l'article. Cette carte indique",
+        "noteSpelling": "Vérifiez l'orthographe. Cette carte indique",
+        "countRight": "Compter comme juste",
+        "countWrong": "Compter comme fausse",
+        "closeKeys": "Appuyez sur 1 pour juste, 2 pour fausse.",
+        "typeInLanguage": "Tapez la réponse. Langue : {{language}}",
+        "accentedLetters": "Lettres accentuées",
+        "direction": "{{from}} → {{to}}",
+        "switchDirection": "{{direction}}. Changer la langue de la réponse : {{language}}.",
+        "startsNextCard": "À partir de la prochaine carte."
     },
     "results": {
         "guestNotSaved": "Cette session n'a pas été enregistrée.",
@@ -196,7 +216,8 @@
         "reviewSection": "Paramètres de révision",
         "newCardsPerSession": "Nouvelles cartes par session : {{limit}}",
         "newCardsHint": "S'applique à partir de la prochaine session de révision.",
-        "setByTeacher": "Défini par ton enseignant"
+        "setByTeacher": "Défini par ton enseignant",
+        "answerIn": "Répondre en"
     },
     "unavailable": {
         "noStarred": {

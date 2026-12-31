@@ -1,6 +1,6 @@
 ---
 title: Admin panel and tools
-description: Invite people, read the outbox, approve teachers, handle reports, manage users and moderate Explore.
+description: Invite people, show your organization's name and logo, read the outbox, approve teachers, handle reports, manage users and moderate Explore.
 sidebar:
   label: Admin panel
   order: 9
@@ -50,6 +50,18 @@ If nobody has reported an account's sets, use `quizaroni hide <set> --owner` wit
 
 To get an email when a set is reported, set [`QZ_REPORT_NOTIFY_EMAIL`](/self-host/email/#report-notices).
 
+## Organization
+
+Show whose server this is, such as a school or district. The name and logo appear beside the Quizaroni logo when the window is wide enough, in the menu on phones, and on the login, sign-up, password and class join pages. Anyone who can open the site can see them, signed in or not.
+
+1. Under **Organization**, enter an **Organization name** of up to 60 characters.
+2. Optionally, select **Choose logo** and pick a PNG, JPEG or WebP image. SVG files don't work. Large images are shrunk for you.
+3. Check the preview for the light and dark themes, then select **Save**.
+
+Use the version of the logo made for light backgrounds, because dark themes put it on a white background. A square or wide logo with little empty space around it is easiest to read.
+
+A logo needs a name. To go back to showing only Quizaroni, select **Remove logo** if there is one, clear the name and select **Save**.
+
 ## Users
 
 **Users**, at the bottom of the page, lists everyone with an account, newest first: their name, username, email, when they joined, how they sign in, and how many study sets they have. It doesn't show what's in their sets. To find someone, type part of a name, email or username in **Search name, email or username**.
@@ -62,11 +74,11 @@ Student accounts that a teacher created have no email of their own, so none is s
 2. **Also hide their public sets** is ticked. These are the sets on **Explore** and the ones shared by link. Clear it to leave them as they are.
 3. Select **Ban**.
 
-They're signed out everywhere at once and can't sign in, with a password or with Google or GitHub. After entering the right password, they see a message that the account is banned and to contact you. Their account, study sets and classes are kept, and their Google Drive backups pause.
+They're signed out everywhere at once and can't sign in, with a password or with a [sign-in provider](/self-host/sign-in-providers/). After entering the right password, they see a message that the account is banned and to contact you. Their account, study sets and classes are kept, and their Google Drive backups pause.
 
 To let them back in, select **Unban**. Sets you hid stay hidden: bring each one back with `quizaroni hide --clear`, using the ids in the server log.
 
-A ban applies to the account, not the person. If registration is open or they have an invite, they can sign up with another email address.
+A ban applies to the account, not the person. If registration is open or they have an invite, they can sign up with another email address. The same goes for another account at a [single sign-on](/self-host/sign-in-providers/#who-gets-an-account) provider that's allowed to create accounts.
 
 ### Delete an account
 

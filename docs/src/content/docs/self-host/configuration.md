@@ -62,15 +62,15 @@ Flag: `--ai-chat <bool>`. Default `true`. Let signed-in users chat with an AI pr
 
 Flag: `--image-search <bool>`. Default `false`. Let signed-in users search Wikimedia Commons for free images and add them to cards. Still in development.
 
-Searches go through this server, so Wikimedia sees the server's address and the search terms. Results aren't filtered for age.
+Searches go through this server, so Wikimedia sees the server's address and the search terms. Sexual images, photos of nudity, and photos of corpses or mutilation are left out, going by the labels on Wikimedia Commons, so some can still get through. You can't turn this filter off. See [Search free images](/guide/create-a-set/#search-free-images).
 
 ### `QZ_TEXTBOOKS`
 
-Flag: `--textbooks <bool>`. Default `false`. Let users make study sets from the key terms of free [OpenStax](https://openstax.org/) textbooks. See [Sets from textbooks](/guide/textbooks/).
+Flag: `--textbooks <bool>`. Default `false`. Let users make study sets from free open textbooks, such as those of [OpenStax](https://openstax.org/). See [Sets from textbooks](/guide/textbooks/).
 
-Anyone who can reach your server can open the textbook pages, without an account. Search engines can list the list of books and each book's page, but are asked not to list chapters. Making and studying sets needs an account.
+Anyone who can reach your server can open the textbook pages, without an account. Search engines can list the list of books and each book's page. They can also list the lessons of a language course, but are asked not to list other books' chapters. Making and studying sets needs an account.
 
-The server gets the books' key terms from `textbooks.quizaroni.com` and keeps a copy in memory. It sends nothing about your users there.
+The server gets the books' terms from `textbooks.quizaroni.com` and keeps a copy in memory. It sends nothing about your users there.
 
 Most of the books are licensed [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), which doesn't allow commercial use. If you charge for your server or run it for a business, check that license before you turn this on.
 
@@ -88,7 +88,7 @@ When `false`, **Publish to Explore** is gone, sets already published drop out of
 
 Flag: `--min-age <number>`. Default `0` (off). A whole number up to 99. **Create an account** first asks for birth month and year, and refuses anyone younger than this. That browser can't try again for a day.
 
-It covers sign-up by email, by invite link, and with Google or GitHub. It doesn't ask the first admin, imported accounts, accounts a teacher creates for students, or anyone who already has an account.
+It covers sign-up by email, by invite link, and with a [sign-in provider](/self-host/sign-in-providers/). It can't be used with `QZ_OIDC_ALLOW_SIGNUP`. It doesn't ask the first admin, imported accounts, accounts a teacher creates for students, or anyone who already has an account.
 
 The birth month and year aren't stored or logged; the account keeps only the time the check passed. Because the day isn't asked, someone counts as old enough from the month after their birthday month. People give their own answer, and nothing verifies it.
 
@@ -194,7 +194,7 @@ An address that gets the feedback users send from the app's **Submit Feedback** 
 
 An address to email when someone reports a public set. Needs SMTP. Off when unset: reports then show up only on the [admin page](/self-host/admin/#reports). See [Email](/self-host/email/#report-notices).
 
-## Sign in with Google or GitHub
+## Sign in with Google, GitHub or Microsoft
 
 Environment only, and optional. Each provider needs both its id and its secret. See [Sign-in providers](/self-host/sign-in-providers/).
 
@@ -213,3 +213,39 @@ The client id of a GitHub OAuth App.
 ### `QZ_GITHUB_CLIENT_SECRET`
 
 Its client secret. Set the app's callback URL to `<public URL>/api/auth/callback/github`.
+
+### `QZ_MICROSOFT_CLIENT_ID`
+
+The application (client) ID of a Microsoft Entra app registration.
+
+### `QZ_MICROSOFT_CLIENT_SECRET`
+
+Its client secret. Register `<public URL>/api/auth/callback/microsoft` as a redirect URI.
+
+## Single sign-on
+
+Environment only, and optional. Needs the issuer, the id and the secret together. See [Single sign-on](/self-host/sign-in-providers/#single-sign-on-openid-connect).
+
+### `QZ_OIDC_ISSUER`
+
+The issuer URL of your OpenID Connect provider, such as `https://id.example.org/realms/quiz`. It must be HTTPS, except on `localhost`.
+
+### `QZ_OIDC_CLIENT_ID`
+
+The client id Quizaroni has at the provider.
+
+### `QZ_OIDC_CLIENT_SECRET`
+
+Its client secret. Register `<public URL>/api/auth/callback/oidc` as a redirect URI.
+
+### `QZ_OIDC_NAME`
+
+Default `SSO`. The name on the button: `School login` gives **Continue with School login**. Up to 40 characters.
+
+### `QZ_OIDC_TRUST_EMAIL`
+
+Default `false`. When `true`, an email counts as verified if the provider doesn't say whether it is. If the provider says it isn't, that stands. Turn this on only if people can't choose their own email address at the provider, when registering or later: see [Verified emails](/self-host/sign-in-providers/#verified-emails).
+
+### `QZ_OIDC_ALLOW_SIGNUP`
+
+Default `false`. When `true`, anyone the provider lets in gets an account, even on an invite-only server. Can't be used with [`QZ_MIN_AGE`](#qz_min_age), because those accounts are created without asking for a birth date.

@@ -14,6 +14,7 @@ import {
     SUBJECT_IDS,
 } from '@quizaroni/shared-types';
 import type { PublishError } from '@quizaroni/shared-types';
+import { SOCIAL_PROVIDERS } from 'shared/auth/session/providers';
 import { DEFAULT_PRINT_CONFIG } from 'shared/constants';
 import {
     DARK_THEME_IDS,
@@ -1083,7 +1084,13 @@ export const DriveConnectResponseSchema = z.object({
 
 export const ImageStatusResponseSchema = z.object({ enabled: z.boolean() });
 
-export const TextbookStatusResponseSchema = z.object({ enabled: z.boolean() });
+export const TextbookStatusResponseSchema = z.object({
+    enabled: z.boolean(),
+    // Missing from an older server's answer.
+    courses: z
+        .array(z.object({ slug: z.string(), title: z.string() }))
+        .catch([]),
+});
 
 const TextbookCreditSchema = z.unknown().transform((value, ctx) => {
     const credit = readTextbookCredit(value);
@@ -1097,16 +1104,30 @@ const TextbookHeaderSchema = z.object({
     title: z.string(),
     subject: z.enum(SUBJECT_IDS).catch('other'),
     credit: TextbookCreditSchema,
+    languages: z
+        .object({ termLanguage: z.string(), definitionLanguage: z.string() })
+        .optional(),
+});
+
+const TextbookSummarySchema = TextbookHeaderSchema.extend({
+    chapters: z.number(),
+    cards: z.number(),
+    skipped: z.number(),
 });
 
 export const TextbookListSchema = z.object({
-    books: z.array(
-        TextbookHeaderSchema.extend({
-            chapters: z.number(),
-            cards: z.number(),
-            skipped: z.number(),
-        })
-    ),
+    books: z.array(TextbookSummarySchema),
+    // Missing from an older server's answer. A newer one can list a course
+    // this version can't credit, which must not cost the others.
+    languageBooks: z
+        .array(z.unknown())
+        .catch([])
+        .transform((items) =>
+            items.flatMap((item) => {
+                const book = TextbookSummarySchema.safeParse(item);
+                return book.success ? [book.data] : [];
+            })
+        ),
     unavailable: z.array(z.string()),
 });
 
@@ -1114,6 +1135,7 @@ export const TextbookSchema = TextbookHeaderSchema.extend({
     chapters: z.array(
         z.object({
             number: z.number(),
+            label: z.string().optional(),
             title: z.string(),
             skipped: z.number(),
             cards: z.array(
@@ -1137,6 +1159,9 @@ export const ImageSearchPageSchema = z.object({
         })
     ),
     nextCursor: z.string().optional(),
+    // Whether the server left out images that may not suit everyone. Missing
+    // from an older server's answer.
+    hidden: z.boolean().optional(),
 });
 
 export const SendFeedbackResponseSchema = z.object({ ok: z.literal(true) });
@@ -1193,6 +1218,13 @@ export const ReportDecisionResponseSchema = z.object({
 // #endregion
 
 // #region Admin User Schemas
+// Drops ids this version doesn't know, so a server with a newer sign-in method
+// doesn't fail the whole response.
+const knownIds = <T extends string>(known: readonly T[]) =>
+    z
+        .array(z.string())
+        .transform((ids) => known.filter((id) => ids.includes(id)));
+
 export const AdminUsersResponseSchema = z.object({
     users: z.array(
         z.object({
@@ -1202,7 +1234,7 @@ export const AdminUsersResponseSchema = z.object({
             email: z.string().nullable(),
             role: z.string(),
             joinedAt: TimestampSchema,
-            methods: z.array(z.enum(['password', 'google', 'github'])),
+            methods: knownIds(['password', ...SOCIAL_PROVIDERS]),
             studysets: z.number().int(),
             listedSets: z.number().int(),
             bannedAt: TimestampSchema.nullable(),
@@ -1232,7 +1264,7 @@ export const UserDeletionInfoSchema = z.object({
     classStudents: z.number().int(),
     reauth: z.enum(['password', 'recent-sign-in']),
     recentSignInSecondsLeft: z.number(),
-    providers: z.array(z.enum(['google', 'github'])),
+    providers: knownIds(SOCIAL_PROVIDERS),
 });
 
 export const DeleteUserResponseSchema = z.object({
@@ -1254,11 +1286,25 @@ export const AccountDeletionInfoSchema = z.object({
 });
 // #endregion
 
+// #region Instance Branding Schemas
+export const BrandingSchema = z.object({
+    name: z.string().nullable(),
+    // Always a data: URL, never an address to fetch from.
+    logo: z
+        .string()
+        .regex(/^data:image\/(?:png|jpeg|webp);base64,/)
+        .nullable(),
+});
+// #endregion
+
 // #region Self-host Sign-in Schemas
 export const AuthProvidersResponseSchema = z.object({
     providers: z.array(z.string()),
     registrationOpen: z.boolean(),
     // Missing from servers that don't have the age check yet.
     ageCheck: z.enum(['off', 'needed', 'passed', 'failed']).catch('off'),
+    // Only from servers with an OIDC provider.
+    oidcName: z.string().optional(),
+    oidcSignUp: z.boolean().optional(),
 });
 // #endregion

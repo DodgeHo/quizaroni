@@ -17,7 +17,7 @@ Without an account, you can use every mode except Review Due on [public sets](/g
 
 ## Listen to a word
 
-If a set names [two different languages](/guide/create-a-set/#set-the-languages), a speaker button (**Listen**) appears under the card's text in Flashcards and Review Due, and under the question in Multiple Choice and Type & Write. It reads the text in its own language. Select it again to stop.
+If a set names [two different languages](/guide/create-a-set/#set-the-languages), a speaker button (**Listen**) appears under the card's text in Flashcards and Review Due, and under the question in Multiple Choice and Type & Write. Type & Write also has one under the answer, once you've submitted yours. It reads the text in its own language. Select it again to stop.
 
 Text in parentheses isn't read. A side with its own [audio](/guide/create-a-set/#add-audio) has a play button instead.
 
@@ -53,9 +53,31 @@ The game deals up to eight pairs at a time. A bigger set is played in rounds: cl
 
 ## Type & Write
 
-Type the answer and press Enter. Capital letters don't matter, and small typos are forgiven. How many depends on the difficulty in the settings: **Easy** forgives the most, **Hard** the fewest. Accents count as part of the spelling.
+Type the answer and press Enter. Capital letters don't matter, and small typos are forgiven. How many depends on the difficulty in the settings: **Easy** forgives the most, **Hard** the fewest. Accents count as part of the spelling. Sets in two languages are [checked differently](#sets-in-two-languages).
 
-Stuck? Select **Use Hint** for up to three hints: the first letter, then the first three letters, then the length. Each hint lowers your score for that card.
+Stuck? Select **Use Hint** for up to three hints: the first letter, then the first three letters, then the length. Each hint lowers your score for that card. If you'd rather see the answer, select **I don't know**. That counts as a wrong answer.
+
+After a wrong answer, the right one stays on screen until you press Enter or select **Next Card**. If yours meant the same thing, select **I was right**. It then counts as a right answer in your score, your accuracy and your review schedule. In a class assignment you can't change the mark.
+
+### Sets in two languages
+
+If a set names [two different languages](/guide/create-a-set/#set-the-languages), Type & Write works a little differently.
+
+**Direction.** The button above the card, such as **Spanish → English**, shows which language you answer in. Select it to switch. The switch starts with the next card, and each set remembers its own direction on this device. To mix both, open **Settings** and pick **Mixed** under **Answer in**.
+
+**Accented letters.** Buttons for the accented letters this set uses appear under the answer field.
+
+**Checking.** Your answer counts if it's any of the answers on the card. With "la cafetería / el café", either one is right. Text in parentheses is optional, and so are punctuation and hyphens. If another card has the same question, its answer counts too.
+
+| What you typed | Easy | Medium | Hard |
+| --- | --- | --- | --- |
+| Accents, an article or "to" are missing or different | Right, with a note | Right, with a note | Wrong |
+| A likely typo | Right, with a note | You decide | Wrong |
+| Only part of the answer | You decide | You decide | Wrong |
+
+When it's up to you, the card says **Close** and shows its answer. Select **Count as right** or **Count as wrong**, or press 1 or 2. Answers with a note, and answers you count as right, are graded **Good** at best.
+
+In a class assignment there's nothing to decide. A close answer is right on **Easy** and **Medium** if it's nearly the same as the card's, and wrong otherwise.
 
 ### Answers with math
 
@@ -69,9 +91,9 @@ Shows the cards that are due today, then some cards you haven't studied yet, up 
 
 Select **Settings** (the gear) while studying. Quizaroni remembers your settings for each mode.
 
-- **Answer with**: answer with the **Definition**, the **Term**, or **Mixed**.
+- **Answer with**: answer with the **Definition**, the **Term**, or **Mixed**. In Type & Write, a set in two languages shows **Answer in** and the languages instead.
 - **Shuffle Cards**.
-- **Auto-Advance to Next Card**: on by default.
+- **Auto-Advance to Next Card**: on by default. In Type & Write, only a right answer without a note moves on by itself.
 - **Hide Card Images**: audio still plays.
 - **New cards per session**: Review Due only. 20 by default.
 - **Enable Text-to-Speech (TTS)**: reads cards aloud. A side with its own audio plays that instead. If the set names its [languages](/guide/create-a-set/#set-the-languages), each side is read with a voice for its language.

@@ -15,6 +15,7 @@ import {
     cleanup,
     fireEvent,
 } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useStudySessionStore } from 'state/stores/studySession';
 import { useStudySettingsStore } from 'state/stores/studySettings';
 import { DEFAULT_STUDY_SETTINGS } from 'shared/constants';
@@ -344,7 +345,8 @@ describe('StudyMode remembered settings (#425)', () => {
         expect(
             screen.getByText('typeWriteStudy.feedbackIncorrect')
         ).toBeTruthy();
-        expect(active()?.answers).toHaveLength(1);
+        // Still open: the student can say they were right.
+        expect(active()?.answers).toHaveLength(0);
         // The closing dialog still hides the page from role queries.
         expect(screen.getByDisplayValue('nothing like it')).toBeTruthy();
     });
@@ -499,7 +501,10 @@ describe('StudyMode Answer with (#426)', () => {
             expect(played).toEqual(['/api/files/term']);
             fireEvent.click(screen.getByText('Alpha one'));
             await act(async () => {});
-            expect(played).toEqual(['/api/files/term', '/api/files/definition']);
+            expect(played).toEqual([
+                '/api/files/term',
+                '/api/files/definition',
+            ]);
             expect(spoken).toEqual([]);
 
             // Auto-advance moves on from a timer; the next card's front
@@ -684,6 +689,33 @@ describe('StudyMode Answer with (#426)', () => {
         expect(options).toHaveLength(4);
         expect(new Set(options).size).toBe(4);
         expect(options).not.toContain('multipleChoice.optionPlaceholder');
+    });
+
+    it('multiple-choice: a language set never offers a second right answer', async () => {
+        useStudySettingsStore.setState({
+            byMode: { 'multiple-choice': { shuffleCards: false } },
+        });
+        sets[SET_A] = {
+            ...original,
+            metadata: { termLanguage: 'es', definitionLanguage: 'en' },
+            cards: [
+                { ...card('a1', 'banco'), definition: 'bank' },
+                { ...card('a2', 'banco'), definition: 'bench' },
+                { ...card('a3', 'agua'), definition: 'water' },
+                { ...card('a4', 'mesa'), definition: 'table' },
+            ],
+        };
+        routeParams = { studysetId: SET_A, mode: 'multiple-choice' };
+        // Listen looks up the account's voice.
+        render(
+            <QueryClientProvider client={new QueryClient()}>
+                {ui()}
+            </QueryClientProvider>
+        );
+        await act(async () => {});
+        expect(screen.getByText('bank')).toBeTruthy();
+        expect(screen.getByText('water')).toBeTruthy();
+        expect(screen.queryByText('bench')).toBeNull();
     });
 });
 
@@ -936,7 +968,12 @@ describe('StudyMode retry missed cards (#427)', () => {
             fireEvent.click(
                 screen.getByRole('button', { name: 'actions.submitAnswer' })
             );
-            advance(2500);
+            // A wrong answer waits for the student.
+            const next = screen.getByRole('button', {
+                name: /^actions\.(nextCard|finish)$/,
+            });
+            if (value === 'wrong') fireEvent.click(next);
+            else advance(2500);
         }
 
         fireEvent.click(retryButton()!);

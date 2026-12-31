@@ -169,9 +169,15 @@ const ConfirmDialog = (props: Props) => {
     };
 
     return (
-        <Dialog open={dialogProps?.open} onClose={onClose} fullWidth>
+        <Dialog
+            open={dialogProps?.open}
+            onClose={onClose}
+            fullWidth
+            aria-describedby="confirm-dialog-message"
+        >
             <StandardDialogTitle title={dialogProps?.title} onClose={onClose} />
             <DialogContent
+                id="confirm-dialog-message"
                 sx={{
                     paddingBottom: 0,
                 }}

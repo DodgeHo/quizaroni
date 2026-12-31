@@ -22,8 +22,10 @@ import {
     CommonsBusyError,
     CommonsError,
     type CommonsFetch,
+    type SearchPage,
     searchWords,
 } from './commons';
+import { isRefusedSearch } from './safety';
 
 export const SEARCH_RATE_LIMIT = { windowMs: 60_000, max: 30 } as const;
 export const IMPORT_RATE_LIMIT = { windowMs: 60_000, max: 20 } as const;
@@ -46,6 +48,7 @@ const SearchQuery = z.object({
         .string()
         .regex(/^\d{1,4}$/)
         .optional(),
+    animated: z.literal('1').optional(),
 });
 
 const ImportBody = z.strictObject({
@@ -144,12 +147,16 @@ export function imageRoutes(
             if (!parsed.success || !words) {
                 return c.json({ message: 'Invalid search' }, 400);
             }
+            if (isRefusedSearch(words)) {
+                return c.json<SearchPage>({ images: [], hidden: true });
+            }
             try {
                 return c.json(
                     await commons.search(
                         words,
                         parsed.data.cursor,
-                        SEARCH_TIMEOUT_MS
+                        SEARCH_TIMEOUT_MS,
+                        parsed.data.animated === '1'
                     )
                 );
             } catch (err) {

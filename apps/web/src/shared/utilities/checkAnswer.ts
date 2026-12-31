@@ -1,5 +1,6 @@
 import type { SetLanguages } from '@quizaroni/shared-types';
 import type { Card, CardSide } from 'shared/types';
+import { stringSimilarity } from './stringSimilarity';
 
 /**
  * How a typed answer compares with a card:
@@ -170,17 +171,25 @@ type Answer = {
     pieces: Set<string>;
 };
 
-const readAnswer = (cardText: string, lang: string): Answer => {
-    const text = cardText.normalize('NFC');
-    const plain = withoutParentheses(text);
+const SEPARATORS = / \/ | \/|\/ |[;；]/;
+
+/** Every way to write the card's answer that counts as the answer. */
+const listVariants = (text: string, plain: string, lang: string) => {
     const variants = new Set([text]);
     for (const version of [plain, text.replace(/[()（）]/g, ' ')]) {
         for (const form of splitSlashes(version, lang)) {
-            for (const option of [form, ...form.split(/ \/ | \/|\/ |[;；]/)]) {
+            for (const option of [form, ...form.split(SEPARATORS)]) {
                 if (joined(option)) variants.add(option);
             }
         }
     }
+    return variants;
+};
+
+const readAnswer = (cardText: string, lang: string): Answer => {
+    const text = cardText.normalize('NFC');
+    const plain = withoutParentheses(text);
+    const variants = listVariants(text, plain, lang);
     const isNumber = [...variants].every((option) => isDigits(joined(option)));
     if (lang === 'en') {
         for (const option of variants) {
@@ -353,10 +362,9 @@ export const chooseMark = ({
     isPart,
     isTypo,
 }: Evidence): Mark => {
-    for (const match of [ownAnswer, samePrompt]) {
-        if (match === 'exact') return 'correct';
-        if (match === 'loose') return 'note';
-    }
+    const matches = [ownAnswer, samePrompt];
+    if (matches.includes('exact')) return 'correct';
+    if (matches.includes('loose')) return 'note';
     if (isAnotherCard) return 'wrong';
     if (isPart) return 'part';
     return isTypo ? 'typo' : 'wrong';
@@ -398,4 +406,78 @@ export const createMarker = (
         );
         return evidence ? chooseMark(evidence) : 'wrong';
     };
+};
+
+/**
+ * How alike a typed answer and the closest one on the card are, articles and
+ * accents included, from 0 to 1.
+ */
+export const likenessTo = (
+    typed: string,
+    cardText: string,
+    language = ''
+): number => {
+    const plain = (text: string) => text.toLowerCase().trim();
+    const text = cardText.normalize('NFC');
+    const variants = listVariants(
+        text,
+        withoutParentheses(text),
+        languageCode(language)
+    );
+    return Math.max(
+        ...[...variants].map((variant) =>
+            stringSimilarity(plain(typed.normalize('NFC')), plain(variant))
+        )
+    );
+};
+
+/** What an accepted answer had different from the card's. */
+export type Slip = 'accents' | 'missing' | 'article' | 'other';
+
+/** Undefined when the answer was typed in full. */
+export const findSlip = (
+    typed: string,
+    cardText: string,
+    language = ''
+): Slip | undefined => {
+    if (joined(typed) === joined(cardText)) return undefined;
+    const lang = languageCode(language);
+    const articleOf = (text: string) => {
+        const [first = '', ...rest] = withoutAccents(simplify(text, ' ')).split(
+            ' '
+        );
+        return rest.length > 0 && isArticle(first, lang) ? first : '';
+    };
+    const typedForms = looseForms(typed, lang);
+    const typedArticle = articleOf(typed);
+    const text = cardText.normalize('NFC');
+    const slips = new Set<Slip>();
+    for (const variant of listVariants(text, withoutParentheses(text), lang)) {
+        // One of several answers, typed in full.
+        if (joined(variant) === joined(typed)) return 'other';
+        const forms = looseForms(variant, lang);
+        if (!forms.some((form) => typedForms.includes(form))) continue;
+        const article = articleOf(variant);
+        if (article === typedArticle) slips.add('accents');
+        else if (!typedArticle) slips.add('missing');
+        // "the dog" for "a dog" is nothing to correct in English.
+        else if (article && lang !== 'en') slips.add('article');
+    }
+    const order = ['accents', 'missing', 'article'] as const;
+    return order.find((slip) => slips.has(slip)) ?? 'other';
+};
+
+/** The part of an answer worth a hint: "gato" for "¡El gato! (animal)". */
+export const hintTextFor = (cardText: string, language = ''): string => {
+    const lang = languageCode(language);
+    const [first = ''] = withoutParentheses(cardText.normalize('NFC')).split(
+        SEPARATORS
+    );
+    const [form = ''] = splitSlashes(first, lang);
+    const words = form
+        .replace(/^(\p{L}+)(?:\/\p{L}+)+$/u, '$1')
+        .replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{M}\p{N}]+$/gu, '');
+    const [, article = '', rest = ''] =
+        /^(\p{L}+)(?:['’]|\s+)(.+)$/su.exec(words) ?? [];
+    return (isArticle(article, lang) ? rest : words) || cardText;
 };

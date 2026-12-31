@@ -3,7 +3,9 @@ import {
     useEffect,
     useCallback,
     useMemo,
+    useRef,
     KeyboardEvent,
+    MouseEvent,
 } from 'react';
 import {
     Box,
@@ -14,8 +16,7 @@ import {
     Typography,
     Collapse,
     Chip,
-    Snackbar,
-    Alert,
+    Stack,
 } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import { Lightbulb } from '@mui/icons-material';
@@ -44,9 +45,14 @@ import { sidesFor } from 'shared/utilities/studySettings';
 import { useResumeCheck } from './shared/useResumeCheck';
 import { pickCards } from 'shared/utilities/studyCardFilter';
 import { BasePage } from 'styles/AppStyles';
-import { cardTextProps, listenTo } from 'shared/utilities/cardLanguage';
+import {
+    cardTextProps,
+    hasTwoLanguages,
+    listenTo,
+} from 'shared/utilities/cardLanguage';
 import { cardTextSx } from 'styles/cardText';
 import { useTranslation } from 'react-i18next';
+import { hasModifier } from 'shared/keyboard/guards';
 import { useShortcuts } from 'shared/keyboard/useShortcuts';
 import { stringSimilarity } from 'shared/utilities/stringSimilarity';
 import useHaptics from 'shared/hooks/useHaptics';
@@ -54,7 +60,19 @@ import useTimeout from 'shared/hooks/useTimeout';
 import { StudyLoading } from './shared/StudyLoadState';
 import CardText from 'components/CardText/CardText';
 import { useShowsMath } from 'components/CardText/useShowsMath';
+import { dateLocale } from 'i18n/languages';
+import {
+    createMarker,
+    findSlip,
+    likenessTo,
+    hintTextFor,
+} from 'shared/utilities/checkAnswer';
+import { judgeAnswer } from 'shared/utilities/judgeAnswer';
+import { languageName } from 'shared/utilities/languageNames';
+import DirectionButton from './shared/DirectionButton';
+import LetterButtons from './shared/LetterButtons';
 import SelfMark from './shared/SelfMark';
+import TypedResult, { type TypedOutcome } from './shared/TypedResult';
 
 type Props = {
     studysetId: string;
@@ -64,6 +82,21 @@ type Props = {
     cardFilter: string;
     assignmentId?: string;
 };
+
+type Result = TypedOutcome & {
+    // The card it belongs to, so the next one never shows it for a moment.
+    cardKey: string;
+    seconds: number;
+    /** False while the student can still say they were right. */
+    isSaved: boolean;
+};
+
+// The best an answer can earn when it's right with a note, or because the
+// student says so: Good.
+const NEARLY_RIGHT_QUALITY = 4;
+
+// Leaves focus in the answer field, so a phone's keyboard stays open.
+const keepFocus = (e: MouseEvent) => e.preventDefault();
 
 const TypeWriteStudy = ({
     studysetId,
@@ -107,22 +140,29 @@ const TypeWriteStudy = ({
     )
         ? storedSession
         : null;
+    const { termLanguage = '', definitionLanguage = '' } =
+        studyset.metadata ?? {};
+    const isLanguageSet = hasTwoLanguages(studyset.metadata);
+    const directionOf = isLanguageSet ? studysetId : undefined;
     const lastSettings = useLastSessionSettings(
         STUDY_MODES.TYPE_WRITE,
-        activeSession
+        activeSession,
+        directionOf
     );
-    const changeSettings = useChangeSettings(STUDY_MODES.TYPE_WRITE, cards);
+    const changeSettings = useChangeSettings(
+        STUDY_MODES.TYPE_WRITE,
+        cards,
+        directionOf
+    );
 
     const { light: hapticLight, sessionComplete: hapticSessionComplete } =
         useHaptics({ guest });
     const { schedule: scheduleAdvance, clear: cancelAdvance } = useTimeout();
 
-    const [userAnswer, setUserAnswer] = useState('');
+    const [typed, setTyped] = useState({ cardKey: '', text: '' });
     const [hintsUsed, setHintsUsed] = useState(0);
     const [showHints, setShowHints] = useState(false);
-    const [showFeedback, setShowFeedback] = useState(false);
-    const [feedbackMessage, setFeedbackMessage] = useState('');
-    const [isCorrect, setIsCorrect] = useState(false);
+    const [storedResult, setStoredResult] = useState<Result>();
     const [showResults, setShowResults] = useState(false);
     const [showSettings, setShowSettings] = useState(false);
     const [sessionResult, setSessionResult] =
@@ -175,12 +215,23 @@ const TypeWriteStudy = ({
     const revealedAfter =
         revealed?.cardKey === cardKey ? revealed?.seconds : undefined;
     const isSelfMarked = answerHasMath || revealedAfter !== undefined;
+    // Kept with its card too: clearing it once the next card shows is too late
+    // for someone already typing.
+    const userAnswer = typed.cardKey === cardKey ? typed.text : '';
+    const result = storedResult?.cardKey === cardKey ? storedResult : undefined;
+
+    const fieldRef = useRef<HTMLTextAreaElement>(null);
+    // The result can open below the screen on a small one.
+    const resultRef = useRef<HTMLDivElement>(null);
+    const wasRightRef = useRef<HTMLButtonElement>(null);
+    useEffect(() => {
+        if (result) resultRef.current?.scrollIntoView({ block: 'nearest' });
+    }, [result]);
 
     const resetAnswerState = () => {
-        setUserAnswer('');
         setHintsUsed(0);
         setShowHints(false);
-        setShowFeedback(false);
+        setStoredResult(undefined);
         setRevealed(undefined);
         setAnswerStartTime(Date.now());
     };
@@ -217,6 +268,56 @@ const TypeWriteStudy = ({
         return similarity >= thresholds[difficulty as keyof typeof thresholds];
     };
 
+    const difficulty = activeSession?.settings.difficulty || 'medium';
+    // Other cards of the set decide some marks, so it needs all of them.
+    const markTyped = useMemo(
+        () =>
+            isLanguageSet
+                ? createMarker(studyset.cards, {
+                      termLanguage,
+                      definitionLanguage,
+                  })
+                : undefined,
+        [isLanguageSet, studyset.cards, termLanguage, definitionLanguage]
+    );
+    const answerLanguage = side === 'term' ? termLanguage : definitionLanguage;
+    const setAnswers = useMemo(
+        () => (isLanguageSet ? studyset.cards.map((card) => card[side]) : []),
+        [isLanguageSet, studyset.cards, side]
+    );
+    const languageNames = isLanguageSet
+        ? {
+              term: languageName(termLanguage, dateLocale()),
+              definition: languageName(definitionLanguage, dateLocale()),
+          }
+        : undefined;
+
+    const markAnswer = (card: CardType): TypedOutcome => {
+        const { answer } = sidesFor(card, side);
+        if (!markTyped) {
+            return {
+                verdict: checkAnswer(userAnswer, answer, difficulty)
+                    ? 'correct'
+                    : 'wrong',
+            };
+        }
+        const mark = markTyped(userAnswer, card.cardUUID, side);
+        const verdict = judgeAnswer(
+            mark,
+            difficulty,
+            assignmentId
+                ? likenessTo(userAnswer, answer, answerLanguage)
+                : undefined
+        );
+        if (verdict !== 'correct' && verdict !== 'note') return { verdict };
+        const slip = findSlip(userAnswer, answer, answerLanguage);
+        if (mark === 'typo') return { verdict, slip: 'spelling' };
+        if (mark === 'part') return { verdict, slip: 'missing' };
+        // Another card with the same prompt has it exactly as typed, so
+        // there's nothing to correct.
+        return { verdict, slip: mark === 'correct' && slip ? 'other' : slip };
+    };
+
     const secondsTaken = () =>
         Math.floor((Date.now() - answerStartTime) / 1000);
 
@@ -228,7 +329,7 @@ const TypeWriteStudy = ({
     const handleSelfMark = (correct: boolean) => {
         if (!currentCard || revealedAfter === undefined) return;
         hapticLight();
-        saveAnswer(currentCard, correct, revealedAfter);
+        saveAnswer(currentCard, correct, revealedAfter, NEARLY_RIGHT_QUALITY);
         handleNext();
     };
 
@@ -237,37 +338,70 @@ const TypeWriteStudy = ({
 
         hapticLight();
 
-        const difficulty = activeSession.settings.difficulty || 'medium';
-        const { answer } = sidesFor(currentCard, side);
-        const correct = checkAnswer(userAnswer, answer, difficulty);
+        const outcome = markAnswer(currentCard);
+        const { verdict } = outcome;
+        const isRight = verdict === 'correct' || verdict === 'note';
+        const seconds = secondsTaken();
+        // An assignment needs a mark nobody can change.
+        const isSaved = isRight || !!assignmentId;
+        if (isSaved) {
+            saveAnswer(
+                currentCard,
+                isRight,
+                seconds,
+                verdict === 'note' ? NEARLY_RIGHT_QUALITY : undefined
+            );
+        }
+        setStoredResult({ ...outcome, cardKey, seconds, isSaved });
 
-        setIsCorrect(correct);
-        setShowFeedback(true);
+        // A note is there to be read.
+        if (verdict === 'correct' && activeSession.settings.autoAdvance) {
+            scheduleAdvance(handleNext, 2500);
+        }
+    };
 
-        setFeedbackMessage(
-            correct
-                ? t('typeWriteStudy.feedbackCorrect')
-                : t('typeWriteStudy.feedbackIncorrect', { answer })
-        );
-        saveAnswer(currentCard, correct, secondsTaken());
+    const handleGiveUp = () => {
+        if (!currentCard) return;
+        hapticLight();
+        const seconds = secondsTaken();
+        saveAnswer(currentCard, false, seconds);
+        setStoredResult({ cardKey, verdict: 'wrong', seconds, isSaved: true });
+    };
 
-        // Auto-advance after delay
-        scheduleAdvance(() => {
-            handleNext();
-        }, 2500);
+    /** Saves an answer that was still open, then shows the next card. */
+    const handleContinue = (wasRight = false) => {
+        if (currentCard && result && !result.isSaved) {
+            saveAnswer(
+                currentCard,
+                wasRight,
+                result.seconds,
+                NEARLY_RIGHT_QUALITY
+            );
+        }
+        handleNext();
+    };
+
+    const pressButton = (action: () => void) => (e: MouseEvent) => {
+        // Pressed with a key, so the button has focus and is about to go.
+        if (e.detail === 0) fieldRef.current?.focus();
+        action();
     };
 
     const saveAnswer = (
         card: CardType,
         correct: boolean,
-        timeSpent: number
+        timeSpent: number,
+        maxQuality = 5
     ) => {
         let scoreToAdd = 0;
         let quality = 1;
 
         if (correct) {
             scoreToAdd = SCORING.CORRECT_ANSWER;
-            quality = hintsUsed === 0 ? 5 : hintsUsed === 1 ? 4 : 3;
+            quality = Math.min(
+                maxQuality,
+                hintsUsed === 0 ? 5 : hintsUsed === 1 ? 4 : 3
+            );
 
             // Deduct hint penalties
             scoreToAdd += hintsUsed * SCORING.HINT_PENALTY;
@@ -308,14 +442,46 @@ const TypeWriteStudy = ({
         }
     };
 
-    const handleKeyPress = (e: KeyboardEvent<HTMLDivElement>) => {
-        if (e.key !== 'Enter') return;
+    // Leaving with a saved result open and coming back lands on the same card,
+    // which would save a second answer for it.
+    useEffect(() => {
+        // From the store: the resume check may have just replaced the session.
+        const session = useStudySessionStore.getState().activeSession;
+        const card = session?.cards[session.currentCardIndex];
+        if (session?.answers.some((a) => a.cardUUID === card?.cardUUID)) {
+            handleNext();
+        }
+    }, [cardKey]);
+
+    const isClose = result?.verdict === 'close';
+
+    const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+        // Ctrl+1 and the like belong to the browser.
+        if (hasModifier(e.nativeEvent)) return;
+        if (isClose) {
+            // Japanese input, for one, hides which key it was.
+            const key = e.key === 'Process' ? e.code.slice(-1) : e.key;
+            if (key === '1' || key === '2') {
+                e.preventDefault();
+                if (!e.repeat) handleContinue(key === '1');
+                return;
+            }
+        }
+        // In Japanese, for one, Enter also picks the word being typed. Safari
+        // has stopped composing by then, and only the old key code tells.
+        const { isComposing, keyCode } = e.nativeEvent;
+        if (e.key !== 'Enter' || isComposing || keyCode === 229) return;
+        // Working something out can take several lines.
+        if (isSelfMarked && e.shiftKey) return;
+        e.preventDefault();
+        // Holding Enter to submit would skip the result.
+        if (e.repeat) return;
         if (isSelfMarked) {
-            // Working something out can take several lines.
-            if (e.shiftKey) return;
-            e.preventDefault();
             if (revealedAfter === undefined) handleReveal();
-        } else if (userAnswer.trim() && !showFeedback) {
+        } else if (result) {
+            // Only the student can say what a close answer is.
+            if (!isClose) handleContinue();
+        } else if (userAnswer.trim()) {
             handleSubmit();
         }
     };
@@ -326,10 +492,35 @@ const TypeWriteStudy = ({
             keys: ['Enter'],
             scope: 'study:typewrite',
             descriptionKey: 'shortcuts.actions.confirm',
-            handler: () => handleNext(),
-            // Only after feedback is shown. While typing, focus is in the input
-            // so the global listener ignores Enter and handleKeyPress submits.
-            when: () => showFeedback,
+            handler: (e) => {
+                if (!e.repeat) handleContinue();
+            },
+            // The answer field handles its own Enter, and on "I was right" it
+            // must press the button.
+            when: () =>
+                !!result &&
+                !isClose &&
+                !wasRightRef.current?.contains(document.activeElement),
+        },
+        {
+            id: 'typewrite.countRight',
+            keys: ['1'],
+            scope: 'study:typewrite',
+            descriptionKey: 'shortcuts.actions.countRight',
+            handler: (e) => {
+                if (!e.repeat) handleContinue(true);
+            },
+            when: () => isClose,
+        },
+        {
+            id: 'typewrite.countWrong',
+            keys: ['2'],
+            scope: 'study:typewrite',
+            descriptionKey: 'shortcuts.actions.countWrong',
+            handler: (e) => {
+                if (!e.repeat) handleContinue(false);
+            },
+            when: () => isClose,
         },
     ]);
 
@@ -392,6 +583,12 @@ const TypeWriteStudy = ({
 
     const sides = sidesFor(currentCard, side);
     const correctAnswer = sides.answer;
+    const isLastCard =
+        activeSession.currentCardIndex === activeSession.cards.length - 1;
+    const { answerWith } = activeSession.settings;
+    const hintText = isLanguageSet
+        ? hintTextFor(correctAnswer, answerLanguage)
+        : correctAnswer;
 
     return (
         <BasePage
@@ -454,6 +651,22 @@ const TypeWriteStudy = ({
                                 pb: 'max(2.5rem, var(--safe-area-bottom))',
                             }}
                         >
+                            {languageNames && answerWith !== 'mixed' && (
+                                <DirectionButton
+                                    names={languageNames}
+                                    answerWith={answerWith}
+                                    isWaiting={
+                                        answerWith !== side && !isLastCard
+                                    }
+                                    onSwitch={(next) =>
+                                        changeSettings({
+                                            ...activeSession.settings,
+                                            answerWith: next,
+                                        })
+                                    }
+                                />
+                            )}
+
                             {/* Term Display */}
                             <Typography
                                 variant="h5"
@@ -489,33 +702,63 @@ const TypeWriteStudy = ({
                                 color="text.secondary"
                                 sx={{ mb: '1rem', textAlign: 'center' }}
                             >
-                                {sides.answerSide === 'term'
-                                    ? t('typeWriteStudy.typeTermBelow')
-                                    : t('typeWriteStudy.typeDefinitionBelow')}
+                                {languageNames
+                                    ? t('typeWriteStudy.typeInLanguage', {
+                                          language:
+                                              languageNames[sides.answerSide],
+                                      })
+                                    : sides.answerSide === 'term'
+                                      ? t('typeWriteStudy.typeTermBelow')
+                                      : t('typeWriteStudy.typeDefinitionBelow')}
                             </Typography>
 
                             {/* Answer Input */}
                             <TextField
                                 fullWidth
+                                inputRef={fieldRef}
                                 inputProps={{
                                     'aria-label': t(
                                         'typeWriteStudy.answerLabel'
                                     ),
+                                    'aria-readonly': !!result,
+                                    lang: answerLanguage || undefined,
+                                    // Phones "fix" one language into another.
+                                    ...(isLanguageSet && {
+                                        autoComplete: 'off',
+                                        autoCorrect: 'off',
+                                        autoCapitalize: 'off',
+                                        spellCheck: false,
+                                    }),
                                 }}
                                 multiline
-                                rows={4}
+                                rows={isLanguageSet && !isSelfMarked ? 1 : 4}
                                 value={userAnswer}
-                                onChange={(e) => setUserAnswer(e.target.value)}
-                                onKeyPress={handleKeyPress}
-                                disabled={
-                                    showFeedback || revealedAfter !== undefined
-                                }
+                                // Disabling it, or making it read-only, would
+                                // close a phone's keyboard between cards.
+                                onChange={(e) => {
+                                    if (!result) {
+                                        setTyped({
+                                            cardKey,
+                                            text: e.target.value,
+                                        });
+                                    }
+                                }}
+                                onKeyDown={handleKeyDown}
+                                disabled={revealedAfter !== undefined}
                                 placeholder={t(
                                     'typeWriteStudy.answerPlaceholder'
                                 )}
                                 variant="outlined"
                                 sx={{ mb: '1.5rem' }}
                             />
+
+                            {!isSelfMarked && !result && (
+                                <LetterButtons
+                                    answers={setAnswers}
+                                    lang={answerLanguage}
+                                    fieldRef={fieldRef}
+                                />
+                            )}
 
                             {isSelfMarked && (
                                 <SelfMark
@@ -537,10 +780,9 @@ const TypeWriteStudy = ({
                                 <Box sx={{ mb: '1.5rem' }}>
                                     <Button
                                         startIcon={<Lightbulb />}
+                                        onMouseDown={keepFocus}
                                         onClick={handleUseHint}
-                                        disabled={
-                                            showFeedback || hintsUsed >= 3
-                                        }
+                                        disabled={!!result || hintsUsed >= 3}
                                         size="small"
                                         sx={{ mb: '1rem' }}
                                     >
@@ -575,7 +817,7 @@ const TypeWriteStudy = ({
                                                     label={t(
                                                         'typeWriteStudy.hint1FirstLetter',
                                                         {
-                                                            letter: correctAnswer.charAt(
+                                                            letter: hintText.charAt(
                                                                 0
                                                             ),
                                                         }
@@ -591,7 +833,7 @@ const TypeWriteStudy = ({
                                                         'typeWriteStudy.hint2FirstThree',
                                                         {
                                                             letters:
-                                                                correctAnswer.substring(
+                                                                hintText.substring(
                                                                     0,
                                                                     3
                                                                 ),
@@ -607,7 +849,7 @@ const TypeWriteStudy = ({
                                                     label={t(
                                                         'typeWriteStudy.hint3Length',
                                                         {
-                                                            count: correctAnswer.length,
+                                                            count: hintText.length,
                                                         }
                                                     )}
                                                     size="small"
@@ -621,27 +863,76 @@ const TypeWriteStudy = ({
                             )}
 
                             {/* Submit Button */}
-                            {!showFeedback && !isSelfMarked && (
-                                <Box
-                                    sx={{
-                                        display: 'flex',
-                                        justifyContent: 'center',
-                                    }}
+                            {!result && !isSelfMarked && (
+                                <Stack
+                                    direction="row"
+                                    justifyContent="center"
+                                    flexWrap="wrap"
+                                    useFlexGap
+                                    gap="1rem"
                                 >
                                     <Button
                                         variant="contained"
                                         size="large"
-                                        onClick={handleSubmit}
+                                        onMouseDown={keepFocus}
+                                        onClick={pressButton(handleSubmit)}
                                         disabled={!userAnswer.trim()}
                                         sx={{ minWidth: '10rem' }}
                                     >
                                         {t('actions.submitAnswer')}
                                     </Button>
-                                </Box>
+                                    <Button
+                                        variant="outlined"
+                                        size="large"
+                                        onMouseDown={keepFocus}
+                                        onClick={pressButton(handleGiveUp)}
+                                    >
+                                        {t('typeWriteStudy.dontKnow')}
+                                    </Button>
+                                </Stack>
                             )}
 
+                            <Box
+                                ref={resultRef}
+                                sx={{ scrollMarginBottom: '1.5rem' }}
+                            >
+                                <TypedResult
+                                    outcome={result}
+                                    answer={correctAnswer}
+                                    textProps={cardTextProps(
+                                        studyset.metadata,
+                                        sides.answerSide
+                                    )}
+                                    sound={
+                                        // Moving on would cut it off.
+                                        <Box onClickCapture={cancelAdvance}>
+                                            <ClipButtons
+                                                centered
+                                                clips={clipsOn(
+                                                    currentCard.files,
+                                                    sides.answerSide
+                                                )}
+                                                listen={listenTo(
+                                                    studyset.metadata,
+                                                    sides.answerSide,
+                                                    correctAnswer
+                                                )}
+                                            />
+                                        </Box>
+                                    }
+                                    canDispute={!result?.isSaved}
+                                    isLastCard={isLastCard}
+                                    wasRightRef={wasRightRef}
+                                    onContinue={(wasRight, e) =>
+                                        pressButton(() =>
+                                            handleContinue(wasRight)
+                                        )(e)
+                                    }
+                                />
+                            </Box>
+
                             {/* Difficulty Info */}
-                            {!isSelfMarked && (
+                            {!isSelfMarked && !result && (
                                 <Typography
                                     variant="caption"
                                     color="text.secondary"
@@ -675,26 +966,6 @@ const TypeWriteStudy = ({
                 </Card>
             </Box>
 
-            {/* Feedback Snackbar */}
-            <Snackbar
-                open={showFeedback}
-                autoHideDuration={2500}
-                onClose={() => setShowFeedback(false)}
-                anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
-            >
-                <Alert
-                    severity={isCorrect ? 'success' : 'error'}
-                    sx={{
-                        width: '100%',
-                        maxHeight: 'calc(100vh - 3rem)',
-                        fontSize: '1rem',
-                        ...cardTextSx,
-                    }}
-                >
-                    <CardText text={feedbackMessage} />
-                </Alert>
-            </Snackbar>
-
             {/* Dialogs */}
             <StudyResults
                 open={showResults}
@@ -710,6 +981,7 @@ const TypeWriteStudy = ({
                 settings={activeSession.settings}
                 onClose={() => setShowSettings(false)}
                 onSave={changeSettings}
+                languageNames={languageNames}
             />
         </BasePage>
     );

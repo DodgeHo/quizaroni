@@ -25,9 +25,18 @@ Pick a language under **Interface Language**. English and Español are complete.
 
 ### Other settings
 
-The **Customization** tab also has date and time formats, **Confirm Destructive Actions**, the **Default Download Format**, the **Text-to-Speech Voice** and **Haptic Feedback**. **Manage Labels** and **Manage Named Colors** let you edit your labels and saved card colors.
+The **Customization** tab also has date and time formats, **Confirm Destructive Actions**, the **Default Download Format**, the **Text-to-Speech Voice** and **Haptic Feedback**. **Manage Labels** and **Manage Named Colors** let you edit your labels and the saved colors you can [use on cards](/guide/create-a-set/#color-a-card).
 
 With **Confirm Destructive Actions** on, Quizaroni asks before you delete a note, clear a saved AI chat, or remove a saved API key. With it off, those actions run immediately. Quizaroni reports whether deleting a saved API key succeeded.
+
+### Reset your customization
+
+To put the settings on this tab back to their defaults:
+
+1. At the bottom of the tab, under **Reset Customization**, select **Reset to Defaults**.
+2. Read what will change and select **Reset**.
+
+This resets your theme mode, themes, accent colors, date and time formats and the settings under [Other settings](#other-settings). It can't be undone, so it always asks first, even with **Confirm Destructive Actions** off. Your labels, named colors, notifications and interface language stay as they are.
 
 ## Accessibility
 
@@ -63,7 +72,7 @@ If your server offers it, connect your Google Drive to get a weekly copy of your
 
 1. Select **Delete Account**.
 2. Read what will be deleted. Your study sets go with your account, except sets assigned in another teacher's class. Those go to the class owner, unpublished and without your notes, labels and **Important** marks, so students keep their results.
-3. Enter your **Password**, or sign in again with Google or GitHub if that's how you sign in.
+3. Enter your **Password**, or sign in again with Google, GitHub, Microsoft or your organization's sign-in if that's how you sign in.
 4. Tick **I understand this cannot be undone** and select **Delete Account**.
 
 :::caution
@@ -78,4 +87,6 @@ Select your picture at the top of **Profile** to pick one of the **Preset Avatar
 
 The **JSON** tab shows your settings as text you can edit, download or import.
 
-In the editor, press **Tab** to indent. To leave the editor, press **Shift+Tab** to move back or **Escape** followed by **Tab** to move forward.
+Select text and press **Tab** to indent each selected line by four spaces. The text stays selected so you can press **Tab** again. With no selection, **Tab** inserts four spaces at the cursor.
+
+To leave the editor, press **Shift+Tab** to move back or **Escape** followed by **Tab** to move forward.
